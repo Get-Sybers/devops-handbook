@@ -1,0 +1,27 @@
+---
+# pinact — https://github.com/suzuki-shunsuke/pinact
+# `pinact run --check` fails if any `uses:` is not pinned to a full commit SHA
+# with a `# vX.Y.Z` comment. The pre-commit hook and CI both run it.
+version: 3
+
+files:
+  - pattern: .github/workflows/*.yml
+  - pattern: .github/workflows/*.yaml
+  - pattern: .github/actions/*/action.yml
+  - pattern: .github/actions/*/action.yaml
+
+ignore_actions:
+  # Our own reusable workflows and composite actions track `main` on purpose
+  # (see .github/zizmor.yml for the matching zizmor policy).
+  - name: get-sybers/\.github/.*
+    ref: main
+  # ansible-content-actions is published and supported at `@main`.
+  - name: ansible/ansible-content-actions/.*
+    ref: main
+
+# Dependabot already applies a 7-day cooldown; pinact mirrors it so a manual
+# `pinact run --update` cannot jump onto a release that is minutes old.
+# (`always: true` is deliberately NOT set: it would make `--check` call the
+# GitHub API for every pin, which the offline pre-commit hook cannot do.)
+min_age:
+  value: 7

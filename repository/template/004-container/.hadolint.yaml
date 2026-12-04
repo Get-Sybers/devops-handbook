@@ -1,0 +1,16 @@
+---
+# hadolint — https://github.com/hadolint/hadolint
+# Read by the pre-commit hook and CI (same version, from .pre-commit-config.yaml).
+failure-threshold: warning
+# Base images may only come from registries we trust.
+trustedRegistries:
+  - docker.io
+  - gcr.io
+  - ghcr.io
+  - quay.io
+  - registry.access.redhat.com
+# Every image is tagged (DL3006/DL3007 stay on); no rule is ignored by default.
+ignored: []
+# OCI labels are supplied by docker/metadata-action at build time, not in the
+# Dockerfile, so label-schema checks stay off.
+strict-labels: false

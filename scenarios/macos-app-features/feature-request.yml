@@ -1,0 +1,113 @@
+name: Feature Request
+description: Request a new feature for the macOS application.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A feature begins with a clear statement of what the person gains.
+        Fill in each section before work begins.
+
+  - type: textarea
+    id: person-perspective
+    attributes:
+      label: What the person sees and does
+      description: >
+        Describe the interaction from the person's perspective, not from the
+        code's. What do they see on screen? What do they do? What happens
+        when they do it? Include the states: idle, active, completed, and
+        error.
+      placeholder: |
+        When the person opens the workspace, they see...
+        Clicking the button does...
+        If the operation fails, the person sees...
+    validations:
+      required: true
+
+  - type: textarea
+    id: engine-requirement
+    attributes:
+      label: What the engine provides
+      description: >
+        The data, computation, or transformation the feature requires behind
+        the screen. What does the engine need to produce, load, or calculate
+        for the UI to show this?
+      placeholder: |
+        The engine loads...
+        It computes...
+        It returns a value of type...
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-boundary
+    attributes:
+      label: Scope boundary
+      description: >
+        What the feature does and what it does not. A feature without a
+        boundary grows until it is unshippable.
+      placeholder: |
+        In scope:
+        - ...
+        - ...
+
+        Out of scope:
+        - ...
+        - ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: design-philosophy
+    attributes:
+      label: Design philosophy notes
+      description: >
+        Which principles from the design philosophy doc apply? Does this
+        touch an existing screen (the philosophy governs the change) or
+        introduce a new one?
+      placeholder: |
+        This touches the Workspace screen. Clarity over decoration applies:
+        the new control must...
+    validations:
+      required: false
+
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility requirements
+      description: >
+        How does this feature work with VoiceOver, keyboard navigation,
+        dynamic type, and reduced motion?
+      placeholder: |
+        VoiceOver announces the control as...
+        Keyboard navigation reaches it via...
+    validations:
+      required: false
+
+  - type: textarea
+    id: testing-approach
+    attributes:
+      label: Testing approach
+      description: >
+        How is this feature validated? What golden files, snapshot tests, or
+        integration tests does it need?
+      placeholder: |
+        Engine: golden file for the computed output
+        UI: snapshot tests for idle, hover, pressed, disabled states
+        Integration: drive the feature end-to-end through Process
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before implementation
+      description: Confirm these before work begins.
+      options:
+        - label: I have read the design philosophy doc
+          required: true
+        - label: The scope boundary is agreed
+          required: true
+        - label: The engine interface is defined (what the UI consumes)
+          required: false

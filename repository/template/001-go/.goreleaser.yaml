@@ -1,0 +1,49 @@
+---
+# GoReleaser v2 — https://goreleaser.com
+# Driven by the tag (vX.Y.Z) and go.mod. `goreleaser check` validates this file.
+version: 2
+
+project_name: example
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: example
+    main: ./cmd/example
+    binary: example
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+# Changelog comes from CHANGELOG.md (Keep a Changelog); GoReleaser's generated
+# list is disabled so the release notes are the reviewed text.
+changelog:
+  disable: true
+
+release:
+  mode: keep-existing
+  draft: false
+  prerelease: auto

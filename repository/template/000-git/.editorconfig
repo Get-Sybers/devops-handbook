@@ -1,0 +1,58 @@
+# EditorConfig — https://editorconfig.org
+#
+# One file drives three things:
+#   1. every editor (indent, newline, charset);
+#   2. editorconfig-checker (pre-commit + CI) which fails on any violation;
+#   3. shfmt, which reads the [[shell]] section for its formatting flags.
+# Change formatting here, never in a workflow or a Makefile.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Go is formatted by gofmt (tabs). Width is display only.
+[*.go]
+indent_style = tab
+indent_size = 4
+
+[{Makefile,*.mk,go.mod,go.sum,go.work}]
+indent_style = tab
+indent_size = 4
+
+[*.py]
+indent_size = 4
+
+# Markdown: a trailing double-space is a hard line break; we use backslashes
+# or blank lines instead, so trimming stays on.
+[*.md]
+max_line_length = off
+
+# shfmt options (see `shfmt -h` and the shfmt man page, "EditorConfig support").
+# [[shell]] matches every file shfmt identifies as a shell script, by extension
+# or by shebang. Flags on the command line disable this section, so CI and the
+# pre-commit hook pass none.
+[[shell]]
+indent_style = space
+indent_size = 2
+shell_variant = bash
+binary_next_line = true
+switch_case_indent = true
+space_redirects = false
+function_next_line = false
+simplify = true
+
+# bats test files are shell with the bats dialect.
+[*.bats]
+shell_variant = bats
+
+# Generated or vendored content is not checked.
+[{CHANGELOG.rst,*.min.*,**/testdata/**,**/vendor/**}]
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset

@@ -1,0 +1,15 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the greeting
+      ansible.builtin.slurp:
+        src: /tmp/example-greeting.txt
+      register: __verify_greeting
+
+    - name: The file holds the rendered greeting
+      ansible.builtin.assert:
+        that:
+          - (__verify_greeting['content'] | b64decode) == 'hello, world\n'
+        fail_msg: "unexpected greeting: {{ __verify_greeting['content'] | b64decode }}"

@@ -1,0 +1,52 @@
+---
+# CI for a shell-script repository.
+# Thin caller: the jobs live in get-sybers/.github and read .shellcheckrc,
+# the [[shell]] section of .editorconfig, Makefile and .pre-commit-config.yaml.
+# `all_green` is the one status check the branch ruleset requires.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "20 6 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    permissions:
+      contents: read
+    with:
+      must-have: ".shellcheckrc Makefile"
+
+  shell:
+    uses: get-sybers/.github/.github/workflows/reusable-shell.yml@main
+    permissions:
+      contents: read
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs: [lint, shell]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' <<<"$RESULTS" >/dev/null; then
+            echo "::error::a required job failed or was cancelled"
+            exit 1
+          fi

@@ -1,0 +1,10 @@
+# Test tooling. ansible-core is NOT pinned here: tox-ansible installs the
+# version each matrix entry names (see tox-ansible.ini).
+tox==4.64.10
+tox-ansible==26.9.0
+molecule==26.9.0
+molecule-plugins[podman]==26.9.28
+pytest==9.1.1
+pytest-ansible==26.9.0
+pytest-xdist==3.8.0
+antsibull-changelog==0.35.1

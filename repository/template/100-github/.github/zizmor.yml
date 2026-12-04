@@ -1,0 +1,16 @@
+---
+# zizmor — https://docs.zizmor.sh (GitHub Actions static analysis)
+# Runs in pre-commit and in CI (same version, from .pre-commit-config.yaml).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Everything is SHA-pinned (Dependabot keeps the pins current) ...
+        "*": hash-pin
+        # ... except our own reusable workflows and composite actions, which
+        # are tracked by branch so a fix in the org .github repo reaches every
+        # repository without a fan-out of Dependabot PRs.
+        "get-sybers/.github/*": ref-pin
+        # ... and ansible-content-actions, whose maintainers publish `@main`
+        # as the supported reference and pin their internals to SHAs.
+        "ansible/ansible-content-actions/*": ref-pin

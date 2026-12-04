@@ -1,26 +1,23 @@
-# Topic Name
+# $specialisation
 
 ## Overview
-Brief description of what this covers and why.
+Brief description of what this specialisation covers and why.
 
 ## Table of Contents
-- [Getting Started](getting-started.md)
-- [Best Practices](best-practices.md)
-- [Native Sources](native-source.md)
-- [Close Sources](close-source.md)
-- [External Source](external-source.md)
+- [Topic Philosophy](topic-philosophy.md)
+- [Key Principles]
+- [Main Native Sources]
+- [Useful Close Sources]
 
-## When to Use
-Context on when this applies.
+## Philosophy
+The specialisation's own nature and purpose — summarised from topic-philosophy.md.
 
 ## Key Principles
 The 3-5 most important things to know.
 
-## Getting Started
-*Goal: reduce barriers and frinction between user and the product.*
-this should include the steps and commands to get a user interacting with the product the repoistory offers in the fewest steps / commands as possible.
+## Main Native Sources
+Sources from the owning technology only. No third party. Developer docs, official
+references, upstream repos.
 
-    Requirements:
-    - commands with default set param values
-    - example / template env files
-    - fall back replace and set values in template / example files that were unset during execution.
+## Useful Close Sources
+Sources outside of the vendor that only reference native means.

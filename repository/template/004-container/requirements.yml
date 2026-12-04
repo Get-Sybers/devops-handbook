@@ -1,0 +1,6 @@
+---
+# Collections baked into the execution environment: exact pins only (§2).
+collections:
+  - name: ansible.utils
+    version: 6.1.1
+    source: https://galaxy.ansible.com

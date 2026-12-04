@@ -1,0 +1,60 @@
+---
+# CI for an Ansible collection (ansible-standards §13 conform, §15 enforcement;
+# supersedes the test.yaml of standard 03).
+# Thin caller: the jobs live in get-sybers/.github and ansible-content-actions,
+# and read galaxy.yml, requirements.yml, meta/runtime.yml, .ansible-lint,
+# tox-ansible.ini, test-requirements.txt and .pre-commit-config.yaml.
+# `all_green` is the one status check the branch ruleset requires.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Nightly, as in standard 03: new ansible-core / Python releases show up here first.
+    - cron: "30 15 * * *"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    permissions:
+      contents: read
+    with:
+      must-have: >-
+        galaxy.yml requirements.yml meta/runtime.yml .ansible-lint tox.ini tox-ansible.ini
+        requirements.txt test-requirements.txt changelogs/config.yaml scripts/check_pins.py Makefile
+
+  ansible:
+    uses: get-sybers/.github/.github/workflows/reusable-ansible.yml@main
+    permissions:
+      contents: read
+    with:
+      molecule: true
+      integration: true
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs: [lint, ansible]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' <<<"$RESULTS" >/dev/null; then
+            echo "::error::a required job failed or was cancelled"
+            exit 1
+          fi

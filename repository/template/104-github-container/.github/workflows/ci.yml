@@ -1,0 +1,65 @@
+---
+# CI/CD for a container image repository (ansible-standards §32).
+# Thin caller: the pipeline lives in get-sybers/.github and reads Dockerfile,
+# docker-bake.hcl, .hadolint.yaml and .pre-commit-config.yaml.
+#
+#   pull_request -> hadolint, build one platform, trivy
+#   push to main -> + multi-platform push to ghcr.io, SARIF, SBOM, cosign, attest
+#   tag vX.Y.Z   -> same, with semver tags
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+  schedule:
+    # Weekly rebuild: fresh base-image patches and a fresh vulnerability scan.
+    - cron: "40 16 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    permissions:
+      contents: read
+    with:
+      must-have: "docker-bake.hcl .hadolint.yaml .dockerignore"
+
+  image:
+    uses: get-sybers/.github/.github/workflows/reusable-container.yml@main
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io (read-only on pull requests)
+      id-token: write # keyless cosign + GitHub attestations
+      attestations: write # store provenance and SBOM attestations
+      security-events: write # upload the trivy SARIF
+    with:
+      # Push only from the default branch, tags, and manual/scheduled runs of the default branch.
+      push: ${{ github.event_name != 'pull_request' }}
+      # ee-file: execution-environment.yml   # uncomment for an ansible-builder image
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs: [lint, image]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' <<<"$RESULTS" >/dev/null; then
+            echo "::error::a required job failed or was cancelled"
+            exit 1
+          fi

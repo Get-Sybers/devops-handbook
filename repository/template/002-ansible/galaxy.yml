@@ -1,0 +1,51 @@
+---
+# Collection manifest — https://docs.ansible.com/ansible/latest/dev_guide/collections_galaxy_meta.html
+# ansible-standards §2: every dependency is bounded >=x.y.z,<next-major here
+# and pinned to one exact version in requirements.yml.
+namespace: get_sybers
+name: example
+version: 0.1.0
+readme: README.md
+authors:
+  - get-sybers maintainers <maintainers@get-sybers.example>
+description: Example collection scaffold carrying the get-sybers CI standard.
+# Must match the repository LICENSE file (standards §2, §14).
+license:
+  - GPL-3.0-or-later
+tags:
+  - tools
+dependencies:
+  ansible.utils: ">=6.1.1,<7.0.0"
+  containers.podman: ">=1.21.1,<2.0.0"
+repository: https://github.com/get-sybers/ansible-collection-example
+documentation: https://github.com/get-sybers/ansible-collection-example/blob/main/README.md
+homepage: https://github.com/get-sybers/ansible-collection-example
+issues: https://github.com/get-sybers/ansible-collection-example/issues
+# Everything that is CI or test scaffolding stays out of the artifact.
+build_ignore:
+  - .git*
+  - .github
+  - .shellcheckrc
+  - .ansible
+  - .cache
+  - collections
+  - dist
+  - .pre-commit-config.yaml
+  - .ansible-lint
+  - .yamllint
+  - .markdownlint-cli2.yaml
+  - .editorconfig
+  - .pinact.yaml
+  - .gitleaks.toml
+  - lychee.toml
+  - .lycheeignore
+  - tox.ini
+  - tox-ansible.ini
+  - test-requirements.txt
+  - tests
+  - extensions
+  - scripts
+  - changelogs/.plugin-cache.yaml
+  - changelogs/fragments
+  - Makefile
+  - "*.tar.gz"

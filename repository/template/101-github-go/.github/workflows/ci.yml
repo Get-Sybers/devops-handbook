@@ -1,0 +1,53 @@
+---
+# CI for a Go module repository (go-standards §12-§14).
+# Thin caller: the jobs live in get-sybers/.github and read go.mod,
+# .golangci.yml, Makefile and .pre-commit-config.yaml from this repository.
+# `all_green` is the one status check the branch ruleset requires.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Weekday 06:10 UTC: catches new vulnerabilities and upstream drift.
+    - cron: "10 6 * * 1-5"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    permissions:
+      contents: read
+    with:
+      must-have: "go.mod .golangci.yml Makefile scripts/structlint.sh"
+
+  go:
+    uses: get-sybers/.github/.github/workflows/reusable-go.yml@main
+    permissions:
+      contents: read
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs: [lint, go]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' <<<"$RESULTS" >/dev/null; then
+            echo "::error::a required job failed or was cancelled"
+            exit 1
+          fi

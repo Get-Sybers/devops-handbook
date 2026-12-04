@@ -1,0 +1,15 @@
+---
+- name: greet | Assert inputs
+  ansible.builtin.assert:
+    that:
+      - example_name is string
+      - example_name | length > 0
+    fail_msg: "example_name must be a non-empty string"
+
+- name: greet | Write the greeting
+  ansible.builtin.copy:
+    content: "{{ example_name | get_sybers.example.greet }}\n"
+    dest: "{{ example_path }}"
+    owner: root
+    group: root
+    mode: "{{ __example_mode }}"

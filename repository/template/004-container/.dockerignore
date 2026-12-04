@@ -1,0 +1,31 @@
+# Keep the build context to what the Dockerfile needs. The context is sent to
+# BuildKit on every build, and secrets or CI scaffolding never belong in it.
+.git
+.github
+.gitattributes
+.gitignore
+.pre-commit-config.yaml
+.editorconfig
+.yamllint
+.markdownlint-cli2.yaml
+.pinact.yaml
+.gitleaks.toml
+lychee.toml
+.lycheeignore
+.hadolint.yaml
+docker-bake.hcl
+Dockerfile
+*.md
+!README.md
+CHANGELOG.md
+LICENSE
+Makefile
+bin/
+dist/
+context/
+**/testdata/
+**/*_test.go
+.env
+.env.*
+*.sarif
+sbom.*.json

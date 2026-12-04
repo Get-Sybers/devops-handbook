@@ -1,0 +1,3 @@
+---
+# True constants only (§4). Internal values carry the __ prefix (§28).
+__example_mode: "0644"

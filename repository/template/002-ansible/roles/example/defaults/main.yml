@@ -1,0 +1,5 @@
+---
+# ansible-standards §4/§28: the single list of inputs, each mirrored in
+# meta/argument_specs.yml, each prefixed with the role name (§18).
+example_name: world
+example_path: /tmp/example-greeting.txt

@@ -1,0 +1,2 @@
+# Python packages the collection's plugins need at runtime (read by
+# galaxy-importer and ansible-builder). Exact pins only.

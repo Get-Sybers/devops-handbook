@@ -1,0 +1,10 @@
+---
+- name: Render a greeting
+  ansible.builtin.set_fact:
+    __greet_result: "{{ 'ada' | get_sybers.example.greet }}"
+
+- name: Assert the result
+  ansible.builtin.assert:
+    that:
+      - __greet_result == 'hello, ada'
+    fail_msg: "greet filter returned {{ __greet_result }}"

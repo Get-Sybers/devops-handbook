@@ -1,0 +1,18 @@
+---
+# Nightly external link check. Broken links open/update a "Link checker report"
+# issue. Relative links are checked on every pull request by the CI workflow.
+name: Links
+
+on:
+  schedule:
+    - cron: "50 17 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  links:
+    uses: get-sybers/.github/.github/workflows/reusable-links.yml@main
+    permissions:
+      contents: read
+      issues: write # open / update the "Link checker report" issue

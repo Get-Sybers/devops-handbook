@@ -1,0 +1,137 @@
+---
+# golangci-lint v2 — https://golangci-lint.run/docs/configuration/file/
+# Validated by `golangci-lint config verify` (pre-commit hook + CI).
+# The tool version comes from .pre-commit-config.yaml (rev of golangci/golangci-lint).
+version: "2"
+
+run:
+  # Fail if go.mod needs changes; never silently download or rewrite.
+  modules-download-mode: readonly
+  relative-path-mode: gomod
+  tests: true
+
+output:
+  sort-order: [file, linter, severity]
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - copyloopvar
+    - depguard # go-standards §11: no third-party assertion libraries
+    - errorlint # go-standards §10: wrap with %w, branch with errors.Is/As
+    - exhaustive
+    - gochecknoglobals # go-standards §5: reference data is a file, not a literal
+    - gocritic
+    - gosec
+    - misspell
+    - noctx
+    - nolintlint
+    - prealloc
+    - revive
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - usetesting
+  settings:
+    depguard:
+      rules:
+        no-assertion-libraries:
+          deny:
+            - pkg: github.com/stretchr/testify
+              desc: "go-standards §11: standard library testing only"
+            - pkg: gotest.tools
+              desc: "go-standards §11: standard library testing only"
+            - pkg: github.com/onsi/ginkgo
+              desc: "go-standards §11: standard library testing only"
+            - pkg: github.com/onsi/gomega
+              desc: "go-standards §11: standard library testing only"
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+    exhaustive:
+      default-signifies-exhaustive: true
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - hugeParam # false positives on small value types; measure, do not guess
+    gosec:
+      excludes:
+        - G304 # file paths come from validated CLI input; reviewed per call site
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # struct layout micro-optimisation; not a correctness signal
+      settings:
+        shadow:
+          strict: false
+    misspell:
+      locale: UK
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+          arguments: [checkPrivateReceivers, sayRepetitiveInsteadOfStutters]
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
+        - name: var-naming
+    staticcheck:
+      checks: ["all"]
+  exclusions:
+    generated: lax
+    presets:
+      - std-error-handling
+      - common-false-positives
+    paths:
+      - third_party$
+      - testdata$
+      - vendor$
+    rules:
+      # Tests may use globals (fixtures, flags such as -update for golden files).
+      - path: _test\.go
+        linters: [gochecknoglobals, gosec]
+      # cmd/ wires flags into package-level vars by design.
+      - path: ^cmd/
+        linters: [gochecknoglobals]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/get-sybers
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - testdata$
+      - vendor$
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

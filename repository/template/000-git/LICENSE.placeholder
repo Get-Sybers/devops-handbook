@@ -1,0 +1,1 @@
+Placeholder: replace with the organisation licence text (e.g. GPL-3.0-or-later or MIT). The `structure` job only checks the file exists; `galaxy.yml`/`go.mod` consumers read the real text.

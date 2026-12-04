@@ -1,0 +1,23 @@
+---
+# ansible-builder v3 definition — https://ansible.readthedocs.io/projects/builder/
+# Optional: only used when the caller workflow sets `ee-file` and `bake-target: ee`.
+# The collections it installs come from requirements.yml (the pin file), the
+# Python packages from requirements.txt, system packages from bindep.txt.
+version: 3
+
+images:
+  base_image:
+    # Free base (ansible-standards Appendix B); pin a digest after the first build.
+    name: quay.io/centos/centos:stream9
+
+dependencies:
+  ansible_core:
+    package_pip: ansible-core==2.21.5
+  ansible_runner:
+    package_pip: ansible-runner==2.4.3
+  galaxy: requirements.yml
+  python: requirements.txt
+  system: bindep.txt
+
+options:
+  package_manager_path: /usr/bin/dnf

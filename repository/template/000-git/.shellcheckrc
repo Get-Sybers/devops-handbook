@@ -1,0 +1,17 @@
+# ShellCheck — https://www.shellcheck.net/wiki/Directive
+# Read by the pre-commit hook, `make conform` and CI (all the same version).
+# Every optional check is on except the two below; disable a single code with
+# an inline `# shellcheck disable=SCxxxx # reason` comment, never globally.
+shell=bash
+enable=all
+# SC2250 (require-variable-braces): "${x}" everywhere is noise; quoting is what
+# matters and SC2086/SC2248 still enforce that.
+disable=SC2250
+# SC2310-SC2312 (set -e / masked-return heuristics) fire on every `if fn; then`
+# and process substitution; `set -euo pipefail` plus explicit `|| true` is the
+# house convention instead.
+disable=SC2310,SC2311,SC2312
+# Scripts source helpers relative to themselves (bin/x -> lib/x.sh).
+source-path=SCRIPTDIR
+source-path=SCRIPTDIR/../lib
+external-sources=true

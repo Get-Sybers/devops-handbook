@@ -1,0 +1,72 @@
+---
+# Dependabot — https://docs.github.com/code-security/dependabot/dependabot-version-updates
+#
+# Keeps SHA-pinned actions, Go modules, Python requirements and base images
+# current. Dependabot rewrites the `# vX.Y.Z` comment next to a SHA pin, so the
+# pins stay readable. Pre-commit hook revisions are not a Dependabot ecosystem;
+# the scheduled `update` workflow bumps those with `prek update`.
+#
+# Delete the ecosystems a repository does not use. Unused ones are harmless but
+# produce "no manifest found" noise in the Dependabot tab.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Australia/Adelaide
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies, ci]
+    commit-message:
+      prefix: "chore(ci)"
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Australia/Adelaide
+    cooldown:
+      default-days: 7
+    groups:
+      go-minor-patch:
+        update-types: [minor, patch]
+    labels: [dependencies, go]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Australia/Adelaide
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    labels: [dependencies, python]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Australia/Adelaide
+    cooldown:
+      default-days: 7
+    labels: [dependencies, container]
+    commit-message:
+      prefix: "chore(deps)"

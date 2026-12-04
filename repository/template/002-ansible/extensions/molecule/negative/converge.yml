@@ -1,0 +1,27 @@
+---
+- name: Converge (expect a controlled failure)
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Apply the role with an empty name
+      block:
+        - name: Run the role
+          ansible.builtin.import_role:
+            name: get_sybers.example.example
+      rescue:
+        - name: The role failed cleanly at its input assertion
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result is defined
+              - "'example_name must be a non-empty string' in (ansible_failed_result.msg | default(''))"
+            fail_msg: "role failed, but not at the input assertion: {{ ansible_failed_result | default({}) }}"
+        - name: Record the outcome
+          ansible.builtin.set_fact:
+            __converge_failed_cleanly: true
+
+    - name: The failure path was taken
+      ansible.builtin.assert:
+        that:
+          - __converge_failed_cleanly | default(false)
+        fail_msg: "the role accepted an empty example_name"

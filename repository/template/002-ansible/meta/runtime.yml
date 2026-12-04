@@ -1,0 +1,4 @@
+---
+# ansible-standards §2: one requires_ansible floor, agreeing with every role's
+# min_ansible_version. tox-ansible.ini skips every core version below it.
+requires_ansible: ">=2.19.0"

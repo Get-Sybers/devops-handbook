@@ -1,0 +1,21 @@
+---
+# ansible-standards §3/§10: every input typed and described; ansible validates
+# them at role entry.
+argument_specs:
+  main:
+    short_description: Render a greeting into a file.
+    description:
+      - Writes C(hello, <example_name>) to C(example_path).
+    author:
+      - get-sybers maintainers
+    options:
+      example_name:
+        type: str
+        required: false
+        default: world
+        description: Name to greet.
+      example_path:
+        type: path
+        required: false
+        default: /tmp/example-greeting.txt
+        description: File that receives the greeting.
