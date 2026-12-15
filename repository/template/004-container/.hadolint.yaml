@@ -8,7 +8,6 @@ trustedRegistries:
   - gcr.io
   - ghcr.io
   - quay.io
-  - registry.access.redhat.com
 # Every image is tagged (DL3006/DL3007 stay on); no rule is ignored by default.
 ignored: []
 # OCI labels are supplied by docker/metadata-action at build time, not in the

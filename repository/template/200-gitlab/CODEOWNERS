@@ -1,0 +1,6 @@
+# Default owner for everything.
+* @group/maintainers
+
+# Pipeline and repository policy require platform-owner review.
+.gitlab-ci.yml @group/platform
+.gitlab/ @group/platform

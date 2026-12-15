@@ -1,0 +1,42 @@
+# --- secrets: never committed ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.vault-pass
+vault_password*
+.secrets/
+
+# --- editors / OS ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- tool caches ---
+.cache/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+__pycache__/
+.tox/
+.nox/
+.venv/
+venv/
+node_modules/
+
+# --- build output ---
+dist/
+build/
+bin/
+*.log
+*.tmp
+coverage.*
+*.sarif
+sbom.*.json
