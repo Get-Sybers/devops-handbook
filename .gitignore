@@ -3,6 +3,10 @@ bin/
 coverage.out
 *.test
 .DS_Store
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
 .idea/
 .vscode/
 

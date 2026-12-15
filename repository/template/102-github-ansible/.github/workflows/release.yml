@@ -1,7 +1,7 @@
 ---
 # Release a collection to Ansible Galaxy (standard 04). Publish a GitHub release
 # whose tag is v<galaxy.yml version>; the `release` environment holds
-# ANSIBLE_GALAXY_API_KEY (and AH_TOKEN if Automation Hub is used).
+# ANSIBLE_GALAXY_API_KEY.
 # ansible-content-actions is supported at @main only (see .pinact.yaml).
 name: Release collection
 
