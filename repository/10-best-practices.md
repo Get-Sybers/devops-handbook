@@ -29,19 +29,18 @@ Standards for how repositories are configured, secured, and maintained. These ap
 
 - Protect the default branch (`main`) with a ruleset or branch protection rule that enforces:
   - Pull/merge request required (no direct push).
-  - At least one approval from a code owner.
-  - Dismiss stale approvals when new commits are pushed.
   - All status checks passing before merge.
-  - Signed commits (or squash-merge where the platform signs the resulting commit).
-  - Linear history (squash or rebase, no merge commits).
+  - No force-push and no deletion.
+  - Where more than one person can write: at least one approval from a code owner, dismissed when new commits are pushed. GitHub lets no author approve their own pull request, so a sole maintainer has no approver.
+- Signed commits and a linear history (squash or rebase, no merge commits) are optional. The [standard ruleset](20-ci-pipelines.md#4-the-merge-rule) requires neither.
 - Make release tags immutable — no updates, no deletions.
-- Restrict who can bypass branch protections. Ideally no one; if bypass is needed, audit every use.
+- Exempt nobody from the branch protections, the owner's account and the automation that uses it included.
 
 ## 3. Code review
 
-- Every change to a protected branch must go through a reviewed pull/merge request.
-- Assign code owners to sensitive paths (CI configuration, security policies, infrastructure code) and require their approval.
-- Require all review threads to be resolved before merge.
+- Every change to a protected branch goes through a pull/merge request, and is reviewed where somebody other than its author can review it.
+- Assign code owners to sensitive paths (CI configuration, security policies, infrastructure code). Where more than one person can write, require their approval.
+- Resolve all review threads before merge.
 - Remove approvals when new commits are added to a merge request, so the reviewer always approves the final state.
 - For external contributions (forks), require manual approval before CI runs. Never grant fork PRs access to secrets or write tokens.
 
