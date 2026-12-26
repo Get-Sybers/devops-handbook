@@ -10,7 +10,7 @@ satisfy, 03/04 the Ansible workflows, this one the whole pipeline and how it
 stays current.
 
 One sentence governs the rest: **a pull request is green when `make conform`
-is green, a branch moves only through a reviewed and signed pull request, and
+is green, a branch moves only through a green pull request, and
 every version pin lives in exactly one file that a scheduled job can raise.**
 
 Status: verified against upstream on 2026-10-09. Versions in [§9](#9-pinned-versions-in-this-release-of-the-standard).
@@ -21,7 +21,7 @@ Status: verified against upstream on 2026-10-09. Versions in [§9](#9-pinned-ver
 | --- | --- | --- | --- |
 | **Local** | developer machine | `prek` hooks on `git commit` and `commit-msg`; `make conform` on demand | the commit (cheap lint, secrets, commit message) |
 | **Pull request** | GitHub Actions, `CI` workflow | the common lint gate + the technology gate, both reusable workflows in `get-sybers/.github` | the status check `all_green` |
-| **Merge** | repository ruleset `main` | pull request required, 1 approval from a **code owner**, last push approved, threads resolved, `all_green` passing, signed commits, linear history, squash only | the merge button |
+| **Merge** | repository ruleset `protect main` | pull request required, `all_green` passing, no force-push, no deletion, nobody exempt | the merge button |
 
 After merge, four scheduled workflows keep the repository from going stale
 ([§6](#6-staleness-what-moves-versions-forward)): nightly external link check,
@@ -53,17 +53,16 @@ job changes `needs:` in the caller, never the ruleset.
 ### What the repository owner approves
 
 - **Code review.** `CODEOWNERS` routes every file to `@get-sybers/maintainers`
-  and the pipeline/pin files to `@get-sybers/owners`. The ruleset requires a
-  code-owner approval and dismisses it when new commits arrive
-  (`require_last_push_approval`), so the owner always approves the exact
-  commits that merge.
+  and the pipeline/pin files to `@get-sybers/owners`, and GitHub asks them for
+  a review when somebody else opens the pull request. The ruleset requires no
+  approval ([§4](#4-the-merge-rule)): the owner's decision is the merge itself.
 - **Workflow runs from forks.** Public repositories run `pull_request` workflows
   from forks with a read-only token and no secrets. Set *Settings → Actions →
   General → "Require approval for all external contributors"*: the owner
   approves the run, then approves the code. `pull_request_target` is never used
   (GitHub blocks it by default in public repositories from 2026-11-02).
 - **Version pins.** Dependabot and the weekly `Update pins` workflow open pull
-  requests; nothing lands unless the owner approves and `all_green` passes.
+  requests; nothing lands unless `all_green` passes and the owner merges it.
 
 ## 2. Mandatory files
 
@@ -219,23 +218,39 @@ Tags: `vX.Y.Z`, `X.Y`, `X` on release tags; `main` and `latest` follow the
 default branch; `sha-<full commit>` on every push; `pr-<n>` is built but never
 pushed. Consumers pin a digest or a `vX.Y.Z` tag, never `latest`.
 
-## 4. The merge rule (owner approval)
+## 4. The merge rule
 
 `.github/rulesets/main.json`, applied with `scripts/apply-rulesets.sh
-get-sybers/<repo>` (or imported in *Settings → Rules → New ruleset → Import*):
+get-sybers/<repo>` (or imported in *Settings → Rules → New ruleset → Import*).
+Every repository has the same ruleset, `protect main`:
 
-- target `~DEFAULT_BRANCH`; no bypass actors;
-- `deletion`, `non_fast_forward`, `required_linear_history`, `required_signatures`;
-- `pull_request`: 1 approval, code-owner review, dismiss stale reviews, last
-  push approved, review threads resolved, **squash only** (GitHub signs the
-  squash commit, so `required_signatures` holds without every contributor
-  signing; squash keeps the Conventional-Commit PR title as the commit);
+- target `~DEFAULT_BRANCH`; **nobody is exempt**, the owner neither. Whatever
+  works with the owner's login, an agent or a script, is held to the same rules;
+- `deletion`, `non_fast_forward`: the branch is never deleted, and its history
+  never rewritten;
+- `pull_request`: every change comes through a pull request. No approval is
+  required, because GitHub lets no author approve their own pull request, so a
+  sole maintainer could merge nothing. Merge, squash and rebase are all allowed;
 - `required_status_checks`: `all_green` from GitHub Actions
-  (`integration_id` 15368 so an app cannot impersonate it), strict (the branch
-  must be up to date).
+  (`integration_id` 15368 so an app cannot impersonate it). The branch does not
+  have to be up to date with `main`.
 
-`.github/rulesets/tags.json` makes `v*` tags immutable (no update, no
-deletion). Turn on **release immutability** in repository settings as well; it
+A repository differs in three cases only:
+
+- **Its CI has another summary check, or none.** The rule names the check that
+  reports on every pull request. Without such a check `required_status_checks`
+  is left out, or nobody could merge.
+- **Other people can write there.** A branch protection rule beside the ruleset
+  (*Settings → Branches*) asks for one approval. It leaves administrators out,
+  because nobody could approve the owner's pull requests.
+- **It is a fork that follows another project.** It has no ruleset, which could
+  stop GitHub's *Sync fork*.
+
+While CI itself is broken, the owner can switch the ruleset off for a merge
+(*Settings → Rules → Rulesets → Enforcement status*) and on again after it.
+
+`.github/rulesets/tags.json` makes version tags immutable (`v*`, and `*/v*` for
+what is released from a folder: no update, no deletion). Turn on **release immutability** in repository settings as well; it
 locks assets and adds a release attestation.
 
 **Plan limits.** Organisation-level rulesets and "require workflows to pass"

@@ -1,8 +1,8 @@
 # CODEOWNERS — https://docs.github.com/articles/about-code-owners
 #
-# The branch ruleset (.github/rulesets/main.json) requires a review from a code
-# owner before merge. Owners are teams, not people, so membership changes never
-# touch this file. Later lines win.
+# GitHub asks a code owner for a review when somebody else opens a pull request.
+# The branch ruleset (.github/rulesets/main.json) does not require it. Owners are
+# teams, not people, so membership changes never touch this file. Later lines win.
 #
 # Replace the team slugs with the ones that exist in the organisation.
 
