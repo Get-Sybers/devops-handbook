@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   lint:
-    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.10.0
     permissions:
       contents: read
     with:
@@ -34,7 +34,7 @@ jobs:
         requirements.txt test-requirements.txt changelogs/config.yaml scripts/check_pins.py Makefile
 
   ansible:
-    uses: get-sybers/.github/.github/workflows/reusable-ansible.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.10.0
     permissions:
       contents: read
     with:

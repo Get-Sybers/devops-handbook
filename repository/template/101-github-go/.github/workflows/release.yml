@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: get-sybers/.github/.github/workflows/reusable-release-go.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-go.yml@v0.10.0
     permissions:
       contents: write # upload release assets
       id-token: write # Sigstore OIDC identity for the attestation

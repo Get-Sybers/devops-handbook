@@ -1,15 +1,13 @@
-# syntax=docker/dockerfile:1
 # Multi-stage, cross-compiled Go image.
 #
 # The build stage always runs on the BUILD platform and compiles for
 # TARGETOS/TARGETARCH, so the arm64 image is produced without QEMU emulating
 # the compiler. Only the (tiny) runtime stage is platform-specific.
 #
-# Pin base images by tag here and add `@sha256:<digest>` after the first
-# build (`docker buildx imagetools inspect <image:tag>`); Dependabot's docker
-# ecosystem then keeps both the tag and the digest current.
+# Every image is named with its digest, because a tag can be given to another
+# one. Dependabot raises both.
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.2-bookworm AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.2-bookworm@sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61 AS build
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -27,7 +25,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go build -trimpath -ldflags='-s -w' -o /out/app ./cmd/example
 
 # Runtime: static, non-root, no shell, no package manager.
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=build /out/app /app
 USER 65532:65532
 ENTRYPOINT ["/app"]

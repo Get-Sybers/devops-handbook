@@ -20,7 +20,7 @@ Status: verified against upstream on 2026-10-09. Versions in [§9](#9-pinned-ver
 | Gate | Where | Runs | Blocks |
 | --- | --- | --- | --- |
 | **Local** | developer machine | `prek` hooks on `git commit` and `commit-msg`; `make conform` on demand | the commit (cheap lint, secrets, commit message) |
-| **Pull request** | GitHub Actions, `CI` workflow | the common lint gate + the technology gate, both reusable workflows in `get-sybers/.github` | the status check `all_green` |
+| **Pull request** | GitHub Actions, `CI` workflow | the common lint gate + the technology gate, both reusable workflows of BalrogsGate | the status check `all_green` |
 | **Merge** | repository ruleset `protect main` | pull request required, `all_green` passing, no force-push, no deletion, nobody exempt | the merge button |
 
 After merge, four scheduled workflows keep the repository from going stale
@@ -42,8 +42,8 @@ organisation's workflow templates). It calls two reusable workflows and defines
 one job of its own:
 
 ```text
-lint      (get-sybers/.github reusable-lint)      prek --all-files, offline links, gitleaks history, must-have files, PR title
-<tech>    (get-sybers/.github reusable-go|shell|ansible|container)   make conform and the heavy tests
+lint      (BalrogsGate reusable-lint)      prek --all-files, offline links, gitleaks history, must-have files, PR title
+<tech>    (BalrogsGate reusable-go|shell|ansible|container)   make conform and the heavy tests
 all_green needs: [lint, <tech>]  if: always()   fails when any required job failed or was cancelled
 ```
 
@@ -207,12 +207,12 @@ release asset) → `cosign sign` and `cosign attest --type spdxjson` on the dige
 ```sh
 gh attestation verify oci://ghcr.io/get-sybers/<repo>@sha256:<digest> -R get-sybers/<repo>
 cosign verify ghcr.io/get-sybers/<repo>@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/get-sybers/\.github/' \
+  --certificate-identity-regexp '^https://github.com/Get-Sybers/BalrogsGate/\.github/workflows/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The signing identity is the *reusable workflow* in `get-sybers/.github`, which
-is why the regexp names that repository.
+The signing identity is the *reusable workflow* of BalrogsGate, which is why the
+regexp names that repository.
 
 Tags: `vX.Y.Z`, `X.Y`, `X` on release tags; `main` and `latest` follow the
 default branch; `sha-<full commit>` on every push; `pr-<n>` is built but never
@@ -284,11 +284,12 @@ repository that drifts from this.
 
 | Pin | Lives in | Raised by | Cadence | Gate |
 | --- | --- | --- | --- | --- |
-| GitHub Actions (SHA + `# vX.Y.Z`) | the reusable workflows in `get-sybers/.github` (once for every repo) and each repo's thin callers | Dependabot `github-actions`, 7-day cooldown, grouped | weekly | PR + `all_green`; pinact refuses an unpinned ref |
+| GitHub Actions (SHA + `# vX.Y.Z`) | the reusable workflows of BalrogsGate (once for every repo) and each repo's thin callers | Dependabot `github-actions`, 7-day cooldown, grouped | weekly | PR + `all_green`; pinact refuses an unpinned ref |
+| BalrogsGate (exact `vX.Y.Z` tag, which nobody can move) | each repo's thin callers | Dependabot `github-actions` | weekly | PR + `all_green` |
 | Linters and hooks | `.pre-commit-config.yaml` `rev:` | `prek update --cooldown-days 7` in the `Update pins` workflow | weekly | the same PR runs the hooks it just bumped |
 | Go directive and modules | `go.mod` / `go.sum` | Dependabot `gomod` (minor/patch grouped) and `make upgrade` (`go get go@latest`, `go get -u -t ./...`) | weekly | `make conform` |
-| Python test tooling | `test-requirements.txt`, `requirements.txt` | Dependabot `pip` | weekly | sanity/unit/molecule |
-| Collections | `requirements.yml` | `scripts/upgrade_pins.py` (highest release inside the `galaxy.yml` bound; newest tag for git sources) | weekly | `check_pins.py`, sanity, molecule |
+| Python packages (exact version and checksums, those that come along included) | `test-requirements.txt`, `requirements.txt`, each compiled from the short `.in` beside it | Dependabot `uv` | weekly | sanity/unit/molecule; pip runs with `--require-hashes` |
+| Collections (full commit + `# X.Y.Z`) | `requirements.yml` | `scripts/upgrade_pins.py` (the commit of the highest release inside the `galaxy.yml` bound) | weekly | `check_pins.py`, sanity, molecule |
 | Base images | `Dockerfile`, `execution-environment.yml` | Dependabot `docker` (tag and digest) | weekly | hadolint, build, trivy |
 | Published image contents | the registry | the `CI` workflow's weekly schedule rebuilds `main` so base-image patches land without a code change | weekly | trivy gate |
 | Vulnerability databases | — | govulncheck and trivy always run against the current database; the nightly/weekly schedules surface new CVEs on an unchanged tree | nightly (Ansible, Go weekday) | the scheduled run fails visibly |
@@ -309,13 +310,12 @@ normal gate judges; every raise waits seven days after the upstream release
 - Links to anything external — upstream repos, tags, Galaxy pages, docs — are
   checked nightly with a GitHub token (no anonymous rate limit), cached for a
   day, and reported in one issue.
-- Git references in `requirements.yml` must be a tag or a 40-character commit
-  SHA, and `check_pins.py --resolve-git` proves the tag exists (`git ls-remote`)
-  or the commit is fetchable.
-- References to our own reusable workflows and to `ansible-content-actions` are
-  `@main` by policy (recorded in `.pinact.yaml` and `.github/zizmor.yml`); every
-  other `uses:` is a SHA, so a deleted or moved tag upstream cannot break a
-  build silently.
+- Git references in `requirements.yml` are full commit SHAs with the release as a
+  comment, and `check_pins.py --resolve-git` proves that the release is that
+  commit (`git ls-remote`).
+- BalrogsGate's workflows are called at an exact release tag, which nobody can
+  move (recorded in `.pinact.yaml` and `.github/zizmor.yml`); every other `uses:`
+  is a SHA, so a deleted or moved tag upstream cannot break a build silently.
 
 ## 8. Decisions and tensions (read before changing anything)
 
@@ -331,12 +331,10 @@ normal gate judges; every raise waits seven days after the upstream release
    `extensions/molecule/<scenario>/` (ansible-creator layout; tox-ansible and
    `molecule test --all` find them there). §3's `molecule/default/` per role
    applies to a standalone role repository.
-3. **`@main` references.** `get-sybers/.github` reusable workflows and composite
-   actions are referenced by branch so one fix propagates to every repository
-   without a fan-out of Dependabot PRs; the SHA pins of all third-party actions
-   live inside those reusable workflows and are bumped there, once.
-   `ansible/ansible-content-actions` is supported upstream at `@main` only.
-   Both exceptions are declared in `.pinact.yaml` and `.github/zizmor.yml`.
+3. **No reference to a branch.** BalrogsGate is called at an exact release, and
+   Dependabot raises it in every repository; the SHA pins of all third-party
+   actions live inside its reusable workflows and are raised there, once.
+   `ansible/ansible-content-actions` has no release tags, so its commit is named.
 4. **gitleaks.** The `gitleaks-action` requires a licence key for organisation
    repositories; the MIT binary does not, so CI runs the binary. gitleaks is
    feature-complete upstream (successor: betterleaks); revisit when the
@@ -382,10 +380,9 @@ Resolved on 2026-10-09; Dependabot and `prek update` move them from here.
 
 ## 10. Bootstrapping
 
-**Organisation, once.** Create the public `get-sybers/.github` repository from
-`dot-github-repo/`, create the teams `owners` and `maintainers`, and run
-`scripts/apply-rulesets.sh get-sybers/.github`. Optionally create a GitHub App
-for the update PRs and add its id/key as organisation secrets.
+**Organisation, once.** Create the teams `owners` and `maintainers`. The reusable
+workflows are those of BalrogsGate, and its caller guide says what each repository
+sets up, the environment for the update PRs included.
 
 **Each repository.**
 

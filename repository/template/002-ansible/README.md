@@ -6,7 +6,7 @@ Licence: GPL-3.0-or-later (see `LICENSE`, declared in `galaxy.yml`).
 ## Install
 
 ```sh
-ansible-galaxy collection install get_sybers.example
+ansible-galaxy collection install --offline get_sybers.example
 ```
 
 Consumers pin an exact version in their own `requirements.yml`.

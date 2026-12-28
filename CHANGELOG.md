@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- The templates take nothing from outside without a checksum: Python packages come from a list with
+  every checksum, collections from the full commit of a release, images by their digest. Molecule and
+  the execution environment run on AlmaLinux 9. The chapter on pipelines says the same.
+- The templates call BalrogsGate's workflows at an exact release, and no longer `get-sybers/.github`
+  at `main`. The container template builds and scans, and publishes nothing.
 - The merge rule is one ruleset for every repository, `protect main`: a pull request and a green
   `all_green`, no force-push, no deletion, nobody exempt and no approval required. The GitHub
   template holds it, and the chapters on pipelines and best practices describe it.

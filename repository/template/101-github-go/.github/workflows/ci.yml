@@ -23,14 +23,14 @@ concurrency:
 
 jobs:
   lint:
-    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.10.0
     permissions:
       contents: read
     with:
       must-have: "go.mod .golangci.yml Makefile scripts/structlint.sh"
 
   go:
-    uses: get-sybers/.github/.github/workflows/reusable-go.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.10.0
     permissions:
       contents: read
 

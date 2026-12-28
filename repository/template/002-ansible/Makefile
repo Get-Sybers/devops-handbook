@@ -17,8 +17,8 @@ help: ## show targets
 
 .PHONY: deps
 deps: ## install test tooling and pinned collections
-	python3 -m pip install --quiet -r test-requirements.txt
-	ansible-galaxy collection install -r requirements.yml
+	python3 -m pip install --quiet --require-hashes -r test-requirements.txt
+	ansible-galaxy collection install --offline -r requirements.yml
 
 .PHONY: lint
 lint: ## every pre-commit hook (yamllint, ansible-lint production profile, pins, ...)

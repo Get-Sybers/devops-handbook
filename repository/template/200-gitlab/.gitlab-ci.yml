@@ -14,7 +14,7 @@ workflow:
 
 conform:
   stage: verify
-  image: alpine:3.21
+  image: alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
   before_script:
     - apk add --no-cache git make
   script:
@@ -29,7 +29,7 @@ conform:
 
 full:
   stage: full
-  image: alpine:3.21
+  image: alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
   before_script:
     - apk add --no-cache git make
   script:

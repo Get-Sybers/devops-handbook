@@ -1,6 +1,6 @@
 ---
-# Collections baked into the execution environment: exact pins only (§2).
+# Collections baked into the execution environment, each at the full commit of a release (§2).
 collections:
-  - name: ansible.utils
-    version: 6.1.1
-    source: https://galaxy.ansible.com
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: 1f3e1bdfe2ba8904d397222dd6f90911d6f2402b # v6.1.1

@@ -7,8 +7,8 @@ version: 3
 
 images:
   base_image:
-    # Free base (ansible-standards Appendix B); pin a digest after the first build.
-    name: quay.io/centos/centos:stream9
+    # Free base (ansible-standards Appendix B), named with its digest.
+    name: docker.io/library/almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
 
 dependencies:
   ansible_core:

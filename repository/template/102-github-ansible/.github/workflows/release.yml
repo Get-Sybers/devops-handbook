@@ -2,7 +2,7 @@
 # Release a collection to Ansible Galaxy (standard 04). Publish a GitHub release
 # whose tag is v<galaxy.yml version>; the `release` environment holds
 # ANSIBLE_GALAXY_API_KEY.
-# ansible-content-actions is supported at @main only (see .pinact.yaml).
+# ansible-content-actions has no release tags, so its commit is named, and Dependabot raises it.
 name: Release collection
 
 on:
@@ -13,7 +13,7 @@ permissions: {}
 
 jobs:
   galaxy:
-    uses: ansible/ansible-content-actions/.github/workflows/release_galaxy.yaml@main
+    uses: ansible/ansible-content-actions/.github/workflows/release_galaxy.yaml@31e0c391dd73636b5df72d0cfa1b443d5cced6d9 # main
     permissions:
       contents: read
     with:
