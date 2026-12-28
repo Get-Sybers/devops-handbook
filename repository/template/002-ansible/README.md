@@ -5,11 +5,18 @@ Licence: GPL-3.0-or-later (see `LICENSE`, declared in `galaxy.yml`).
 
 ## Install
 
-```sh
-ansible-galaxy collection install --offline get_sybers.example
+Consumers name this repository in their own `requirements.yml`, at the full commit of a release:
+
+```yaml
+collections:
+  - name: https://github.com/get-sybers/ansible-collection-example.git
+    type: git
+    version: <full commit> # 0.1.0
 ```
 
-Consumers pin an exact version in their own `requirements.yml`.
+```sh
+ansible-galaxy collection install --offline -r requirements.yml
+```
 
 ## Contents
 
