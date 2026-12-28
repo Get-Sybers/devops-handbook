@@ -22,14 +22,14 @@ concurrency:
 
 jobs:
   lint:
-    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.10.0
     permissions:
       contents: read
     with:
       must-have: ".shellcheckrc Makefile"
 
   shell:
-    uses: get-sybers/.github/.github/workflows/reusable-shell.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-shell.yml@v0.10.0
     permissions:
       contents: read
 

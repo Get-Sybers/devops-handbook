@@ -1,0 +1,15 @@
+--only-binary :all:
+# The toolchain of the gate. test-requirements.txt is what gets installed: it is compiled from this
+# file with the command at its top, and holds every package with its checksums.
+ansible-core==2.21.7
+ansible-lint==26.11.1
+tox==4.64.10
+tox-ansible==26.9.0
+molecule==26.9.0
+molecule-plugins[podman]==26.9.28
+pytest==9.1.1
+pytest-ansible==26.9.0
+pytest-xdist==3.8.0
+antsibull-changelog==0.35.1
+# From 51 on it warns of DSA, which ansible-core imports.
+cryptography<51

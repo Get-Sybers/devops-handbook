@@ -11,13 +11,10 @@ files:
   - pattern: .github/actions/*/action.yaml
 
 ignore_actions:
-  # Our own reusable workflows and composite actions track `main` on purpose
-  # (see .github/zizmor.yml for the matching zizmor policy).
-  - name: get-sybers/\.github/.*
-    ref: main
-  # ansible-content-actions is published and supported at `@main`.
-  - name: ansible/ansible-content-actions/.*
-    ref: main
+  # BalrogsGate's reusable workflows are pinned to an exact release tag, which nobody can move
+  # (see .github/zizmor.yml for the matching policy).
+  - name: Get-Sybers/BalrogsGate/\.github/workflows/.*
+    ref: v\d+\.\d+\.\d+
 
 # Dependabot already applies a 7-day cooldown; pinact mirrors it so a manual
 # `pinact run --update` cannot jump onto a release that is minutes old.

@@ -1,11 +1,10 @@
 ---
 # CI/CD for a container image repository (ansible-standards §32).
-# Thin caller: the pipeline lives in get-sybers/.github and reads Dockerfile,
+# Thin caller: the pipeline lives in Get-Sybers/BalrogsGate and reads Dockerfile,
 # docker-bake.hcl, .hadolint.yaml and .pre-commit-config.yaml.
 #
-#   pull_request -> hadolint, build one platform, trivy
-#   push to main -> + multi-platform push to ghcr.io, SARIF, SBOM, cosign, attest
-#   tag vX.Y.Z   -> same, with semver tags
+# Every run lints, builds and scans, and none publishes: that is a workflow of its own, which asks
+# the owner first (templates/release-image.yml in BalrogsGate).
 name: CI
 
 on:
@@ -13,7 +12,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-    tags: ["v*.*.*"]
   workflow_dispatch:
   schedule:
     # Weekly rebuild: fresh base-image patches and a fresh vulnerability scan.
@@ -27,24 +25,18 @@ concurrency:
 
 jobs:
   lint:
-    uses: get-sybers/.github/.github/workflows/reusable-lint.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.10.0
     permissions:
       contents: read
     with:
       must-have: "docker-bake.hcl .hadolint.yaml .dockerignore"
 
   image:
-    uses: get-sybers/.github/.github/workflows/reusable-container.yml@main
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-container.yml@v0.10.0
     permissions:
       contents: read
-      packages: write # push to ghcr.io (read-only on pull requests)
-      id-token: write # keyless cosign + GitHub attestations
-      attestations: write # store provenance and SBOM attestations
-      security-events: write # upload the trivy SARIF
     with:
-      # Push only from the default branch, tags, and manual/scheduled runs of the default branch.
-      push: ${{ github.event_name != 'pull_request' }}
-      # ee-file: execution-environment.yml   # uncomment for an ansible-builder image
+      bake-target: default
 
   all_green:
     name: all_green

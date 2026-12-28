@@ -16,7 +16,6 @@ tags:
   - tools
 dependencies:
   ansible.utils: ">=6.1.1,<7.0.0"
-  containers.podman: ">=1.21.1,<2.0.0"
 repository: https://github.com/get-sybers/ansible-collection-example
 documentation: https://github.com/get-sybers/ansible-collection-example/blob/main/README.md
 homepage: https://github.com/get-sybers/ansible-collection-example
@@ -41,6 +40,7 @@ build_ignore:
   - .lycheeignore
   - tox.ini
   - tox-ansible.ini
+  - test-requirements.in
   - test-requirements.txt
   - tests
   - extensions

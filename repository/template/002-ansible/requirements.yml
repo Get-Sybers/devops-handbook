@@ -1,21 +1,8 @@
 ---
-# THE pin file (ansible-standards §2, §25): every dependency an exact X.Y.Z,
-# never a range, `:latest` or a branch. galaxy.yml carries the bound; this
-# carries the one version that is installed and tested.
-#
-#   check:   scripts/check_pins.py   (pre-commit, `make conform`, CI)
-#   raise:   scripts/upgrade_pins.py (weekly update workflow)
-#
-# A git-sourced collection is pinned to a tag (or commit) that must resolve;
-# `check_pins.py --resolve-git` verifies it with `git ls-remote`.
+# The pin file (ansible-standards §2, §25): each dependency from its own repository at the full commit
+# of a release, with the release as a comment. A tag can be moved, a commit cannot. galaxy.yml carries
+# the bound, scripts/check_pins.py holds both together, and scripts/upgrade_pins.py raises them.
 collections:
-  - name: ansible.utils
-    version: 6.1.1
-    source: https://galaxy.ansible.com
-  - name: containers.podman
-    version: 1.21.1
-    source: https://galaxy.ansible.com
-  # Example of an internal collection consumed from git at an immutable tag:
-  # - name: https://github.com/get-sybers/ansible-collection-other.git
-  #   type: git
-  #   version: v1.4.2
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: 1f3e1bdfe2ba8904d397222dd6f90911d6f2402b # v6.1.1

@@ -1,0 +1,7 @@
+--only-binary :all:
+# Python packages for the execution environment and for `ansible-builder create` in CI. What gets
+# installed is requirements.txt, compiled from this file with the command at its top.
+ansible-builder==3.1.1
+ansible-core==2.21.5
+# From 51 on it warns of DSA, which ansible-core imports.
+cryptography<51
