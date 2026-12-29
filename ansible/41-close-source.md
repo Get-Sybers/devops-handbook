@@ -7,8 +7,8 @@ by reinforcing the native toolchain rather than replacing it.
 
 - [ansible-content-actions](https://github.com/ansible/ansible-content-actions)
   — reusable GitHub Actions workflows that run native ansible-lint, ansible-test
-  sanity/unit/integration, molecule, and changelog generation. The CI workflow
-  (Standard 03) calls these.
+  sanity/unit/integration, molecule, and changelog generation. The
+  [CI workflow](guides/03-ansible-ci-workflow.md) calls these.
 
 - [pre-commit](https://pre-commit.com/) — runs ansible-lint, yamllint, and
   gitleaks as git hooks. The local complement to CI — same native tools, same

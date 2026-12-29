@@ -32,8 +32,8 @@ enforces.
   — collection sanity, unit, and integration tests. The sanity suite checks
   metadata, documentation strings, and Python imports.
 - [tox-ansible](https://github.com/ansible/tox-ansible) — generates and drives
-  the test matrix across ansible-core and Python versions. Owned by the CI
-  workflow (Standard 03).
+  the test matrix across ansible-core and Python versions. Used by the
+  [CI workflow](guides/03-ansible-ci-workflow.md).
 - [pytest-ansible](https://github.com/ansible/pytest-ansible) — pytest plugin
   for Ansible module unit testing.
 

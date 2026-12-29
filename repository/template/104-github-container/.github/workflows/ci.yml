@@ -1,5 +1,5 @@
 ---
-# CI/CD for a container image repository (ansible-standards §32).
+# CI/CD for a container image repository.
 # Thin caller: the pipeline lives in Get-Sybers/BalrogsGate and reads Dockerfile,
 # docker-bake.hcl, .hadolint.yaml and .pre-commit-config.yaml.
 #

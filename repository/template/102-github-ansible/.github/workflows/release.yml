@@ -1,5 +1,5 @@
 ---
-# Release a collection to Ansible Galaxy (standard 04). Publish a GitHub release
+# Release a collection to Ansible Galaxy. Publish a GitHub release
 # whose tag is v<galaxy.yml version>; the `release` environment holds
 # ANSIBLE_GALAXY_API_KEY.
 # ansible-content-actions has no release tags, so its commit is named, and Dependabot raises it.

@@ -1,5 +1,5 @@
 ---
-# Negative scenario (ansible-standards §12): a bad input resolves to a clean,
+# Negative scenario: a bad input resolves to a clean,
 # labelled failure, never an uncaught crash.
 dependency:
   name: galaxy

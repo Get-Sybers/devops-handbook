@@ -35,7 +35,7 @@ Every task declares desired state. A second run reports zero changed. Molecule p
 2. `molecule test` for every scenario — converge, idempotence, verify, negative
 3. Pin check — every `galaxy.yml` dependency has a full-commit pin in `requirements.yml`
 4. Schema validation of data contracts
-5. Structure/naming checks (§1–§3, §11)
+5. Structure checks — layout, naming, collection and role must-haves, task conventions
 6. Changelog lint — a plugin change without a fragment is a failure
 
 A collection that fails any step does not merge.

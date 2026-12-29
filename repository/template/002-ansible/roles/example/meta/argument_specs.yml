@@ -1,5 +1,5 @@
 ---
-# ansible-standards §3/§10: every input typed and described; ansible validates
+# Every input typed and described; ansible validates
 # them at role entry.
 argument_specs:
   main:

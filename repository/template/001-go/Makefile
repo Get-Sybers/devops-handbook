@@ -1,4 +1,4 @@
-# go-standards §13: uniform targets in every Go module repository.
+# Uniform targets in every Go module repository.
 #   build test vet fmt fmt-check tidy generate conform upgrade
 # plus lint (golangci-lint) and vuln (govulncheck), which conform also runs.
 #
@@ -14,10 +14,10 @@ MAKEFLAGS += --warn-undefined-variables --no-builtin-rules
 
 GO ?= go
 BIN_DIR ?= bin
-# go-standards §9: the default build is static and cgo-free.
+# The default build is static and cgo-free.
 export CGO_ENABLED ?= 0
 
-# Multi-module workspaces (go-standards §2): every `use` directory in go.work,
+# Multi-module workspaces: every `use` directory in go.work,
 # otherwise just this module. Every module must also build with GOWORK=off.
 ifneq (,$(wildcard go.work))
 MODULES := $(shell $(GO) work edit -json | jq -r '.Use[].DiskPath')

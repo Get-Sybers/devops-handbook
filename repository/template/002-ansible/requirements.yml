@@ -1,5 +1,5 @@
 ---
-# The pin file (ansible-standards §2, §25): each dependency from its own repository at the full commit
+# The pin file: each dependency from its own repository at the full commit
 # of a release, with the release as a comment. A tag can be moved, a commit cannot. galaxy.yml carries
 # the bound, scripts/check_pins.py holds both together, and scripts/upgrade_pins.py raises them.
 collections:

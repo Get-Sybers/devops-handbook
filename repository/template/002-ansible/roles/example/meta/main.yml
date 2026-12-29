@@ -1,5 +1,5 @@
 ---
-# ansible-standards §3: galaxy_info plus an explicit dependencies list.
+# galaxy_info plus an explicit dependencies list.
 galaxy_info:
   author: get-sybers maintainers
   description: Example role carrying the get-sybers role contract.

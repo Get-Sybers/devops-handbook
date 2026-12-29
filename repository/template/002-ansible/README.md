@@ -40,5 +40,5 @@ The Molecule scenarios run in Docker containers. Molecule comes from its GitHub 
 commit in `molecule-requirements.txt`.
 
 Every change that touches plugins needs a fragment in `changelogs/fragments/`.
-Releases follow standard 04: merge the changelog, publish a GitHub release
+To release: merge the changelog, publish a GitHub release
 tagged `v<galaxy.yml version>`.

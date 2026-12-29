@@ -113,9 +113,9 @@ Fixtures are committed and real.
 
 **`conform` — the gate.** One command, exit non-zero on any failure, run by CI and locally:
 `ansible-lint --profile production`, `molecule test` for every scenario, schema validation of any
-data contracts, the structure/naming/must-have checks of §1–§3 and §11, and the pin check (every
-`galaxy.yml` dependency has an exact `requirements.yml` pin, and no version literal lives outside
-it).
+data contracts, the structure checks (layout, naming, collection and role must-haves, task
+conventions), and the pin check (every `galaxy.yml` dependency has an exact `requirements.yml` pin,
+and no version literal lives outside it).
 
 **`upgrade` — raise to the ceiling.** One command that raises every collection pin to the highest
 release within its `galaxy.yml` bound and `ansible-core` to the highest within `requires_ansible`,
@@ -133,8 +133,8 @@ a gap to close, not an exemption.
 
 ## 16. The pin is the verification
 
-Every import is pinned to a full commit, and a commit names its exact content. The pin check of §13
-holds every pin; imported content has no verification step beside it.
+Every import is pinned to a full commit, and a commit names its exact content. The pin check in
+`conform` holds every pin; imported content has no verification step beside it.
 
 ## 17. Importing Ansible content
 

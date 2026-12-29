@@ -1,4 +1,4 @@
-// Package greet renders a greeting. One concern, one package (go-standards §3).
+// Package greet renders a greeting. One concern, one package.
 package greet
 
 import (
@@ -8,7 +8,7 @@ import (
 )
 
 // ErrEmptyName is returned when the name is blank; callers branch on it with
-// errors.Is (go-standards §10).
+// errors.Is.
 var ErrEmptyName = errors.New("greet: empty name")
 
 // Render returns the greeting for name.

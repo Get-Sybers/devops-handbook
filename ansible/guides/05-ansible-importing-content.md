@@ -1,7 +1,7 @@
 # Importing Content
 
 This guide covers importing collections and roles from GitHub into `.ansible/` at the repository
-root. The rules are in [§17 of the standards](../20-ansible-standards.md#17-importing-ansible-content).
+root. The rules are in [Importing Ansible content](../20-ansible-standards.md#17-importing-ansible-content).
 
 ## Declare each import
 

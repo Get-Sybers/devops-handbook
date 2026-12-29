@@ -1,5 +1,5 @@
 ---
-# Molecule scenario (ansible-standards §12): converge, idempotence, verify.
+# Molecule scenario: converge, idempotence, verify.
 # ../shared starts and removes the Docker containers. Runs the same way locally
 # (`make molecule`) and in CI (tox-ansible molecule env).
 dependency:

@@ -1,4 +1,4 @@
-# ansible-standards §13: `conform` is the gate, `upgrade` raises to the ceiling.
+# `conform` is the gate, `upgrade` raises to the ceiling.
 # CI runs the same tools with the same config files; a green `make conform`
 # locally is a green pull request. Tool versions: .pre-commit-config.yaml and
 # test-requirements.txt, molecule-requirements.txt. Collection pins: requirements.yml.
