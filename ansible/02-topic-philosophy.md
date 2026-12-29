@@ -25,6 +25,10 @@ without side effects.
 - **Fully-qualified collection names everywhere.** Every module, filter, and
   lookup is referenced by its full collection name. Short names are ambiguous
   and break when collections overlap.
+- **Content is imported, not copied.** `requirements.yml` declares each
+  collection by its `https://github.com` repository, `ansible-galaxy` installs
+  it, and a playbook imports or includes it by name. A manual `git clone`, a
+  submodule, or a vendored copy bypasses that mechanism.
 
 ## Alignment with library design philosophies
 

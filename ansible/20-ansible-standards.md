@@ -19,7 +19,7 @@ fully-qualified name, no second spelling.
 |---|---|
 | `galaxy.yml` | each dependency bounded `>=x.y.z,<next-major`; `license` matches the repo `LICENSE` |
 | `meta/runtime.yml` | one `requires_ansible` floor, agreeing with every role's `min_ansible_version` |
-| `requirements.yml` | the single source of pinned versions — every dependency an exact `X.Y.Z`, never a range, `:latest`, or a branch |
+| `requirements.yml` | the single source of pinned versions — every dependency its `https://github.com` repository at the full commit of a release, with the release as a comment; never a range, `:latest`, a tag, or a branch |
 | `README.md` · `CHANGELOG.md` | how it is consumed; Keep a Changelog |
 | `.ansible-lint` | `profile: production` |
 
@@ -131,7 +131,28 @@ holds a version back.
 `conform` runs in CI on every collection; nothing merges red. A rule `conform` cannot yet check is
 a gap to close, not an exemption.
 
-## 16. Verify installed collections
+## 16. The pin is the verification
 
-Use `ansible-galaxy collection verify` to compare installed collection files with their published
-manifest. Verify signatures when the source provides them.
+Every import is pinned to a full commit, and a commit names its exact content. The pin check of §13
+holds every pin; imported content has no verification step beside it.
+
+## 17. Importing Ansible content
+
+All Ansible content from outside the repository is imported from its repository on
+`https://github.com`, through Ansible's own mechanism:
+
+- **Declared, not cloned.** `requirements.yml` names the repository URL and the commit, and
+  `ansible-galaxy` installs it. There is no manual `git clone`, no submodule, no vendored copy, and
+  no import from Ansible Galaxy.
+- **Imported into `.ansible/`.** Imports land in `.ansible/` at the repository root. The root
+  `ansible.cfg` sets `home = .ansible` and `collections_path = .ansible/collections`, and nothing is
+  written to `~/.ansible`.
+- **Cached and gitignored.** `.ansible/` stays in the checkout between runs, and `.gitignore` lists
+  it. `requirements.yml` rebuilds it, so it is never edited or committed.
+- **Used by name.** A playbook uses imported content by its fully-qualified collection name:
+  `import_role` and `import_playbook` by default, `include_role` when the target is chosen at
+  runtime.
+- **Installed by one script.** The repository's setup script runs the import, so every checkout
+  resolves the same content.
+
+The worked example is in [Importing Content](guides/05-ansible-importing-content.md).

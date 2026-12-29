@@ -3,7 +3,7 @@
 ## The Ansible toolchain
 
 - `ansible-creator` — scaffolds collections and content. Owned in practice by Standard 01.
-- `ansible-dev-environment` (`ade`) — installs collections editable, like a Python module. Owned by Standard 01.
+- `ansible-galaxy` — imports collections and roles from GitHub into `.ansible/`. Owned by Standard 05.
 - `ansible-lint` — static linting of content. Used by Standards 01 and 02.
 - `ansible-navigator` — runs and inspects playbooks. Owned by Standard 01.
 - `ansible-builder` — builds execution environments.

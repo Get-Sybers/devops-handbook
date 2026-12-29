@@ -73,7 +73,11 @@ distils the rules that matter most.
 
 ## Dependencies
 
-- One pin file: `requirements.yml`. Every dependency an exact version.
+- One pin file: `requirements.yml`. Every dependency is its `https://github.com`
+  repository at the full commit of a release. The pin is the verification.
+- Import through `ansible-galaxy`, never a manual `git clone` or a submodule.
+- Imports land in `.ansible/` at the repository root, cached there between runs
+  and gitignored.
 - `galaxy.yml` dependencies bounded `>=x.y.z,<next-major`.
 - Versions move only through `make upgrade`, which raises to the ceiling then
   runs `make conform`. Changes land only if conform passes.
@@ -92,6 +96,8 @@ distils the rules that matter most.
 - Parameterise the shared role; do not fork it.
 - Static import by default (`import_role`, `import_tasks`). Dynamic include
   only when the target is chosen at runtime.
+- Imported roles and playbooks are named by their fully-qualified collection
+  name, never by a path into `.ansible/`.
 
 ## Event-triggered automation
 

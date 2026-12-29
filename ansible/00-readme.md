@@ -29,7 +29,11 @@ without side effects. The role acts; the playbook decides.
 4. **Fully-qualified collection names.** Every module, filter, and lookup is
    referenced by `namespace.collection.name`.
 5. **One pin file, one version.** Dependencies are pinned in
-   `requirements.yml`. Versions move through the upgrade mechanism.
+   `requirements.yml`, each at a full commit. Versions move through the upgrade
+   mechanism.
+6. **Import from GitHub, into the checkout.** All Ansible content comes from its
+   `https://github.com` repository through Ansible's own import, never a manual
+   `git clone`. It lands in the gitignored `.ansible/` at the repository root.
 
 ## Main Native Sources
 

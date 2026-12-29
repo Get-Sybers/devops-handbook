@@ -7,15 +7,19 @@ that principle is the first thing that becomes unmaintainable.
 
 ## Dependency management
 
-Every collection dependency is pinned to an exact version in
-`requirements.yml`. Each pin is bounded in `galaxy.yml` with
-`>=x.y.z,<next-major`. The `check_pins.py` script enforces the relationship:
-a dependency without a pin, a pin outside its bound, or an unbounded wildcard
-is a gate failure.
+Every collection dependency is pinned in `requirements.yml` to its
+`https://github.com` repository at the full commit of a release. Each pin is
+bounded in `galaxy.yml` with `>=x.y.z,<next-major`. The `check_pins.py` script
+enforces the relationship: a dependency without a pin, a pin outside its bound,
+or an unbounded wildcard is a gate failure.
 
-Git-sourced dependencies carry a tag or a full commit SHA, never a branch name.
-`check_pins.py --resolve-git` proves the reference exists by calling
-`git ls-remote`.
+A pin is a full commit SHA with its release as a comment, never a tag or a
+branch name: a tag can be moved, a commit cannot. The pin is the verification of
+the content. `check_pins.py --resolve-git` proves that the release is that commit
+by calling `git ls-remote`.
+
+Imported content lives in `.ansible/` at the repository root. It is a gitignored
+cache that `requirements.yml` rebuilds, so it is never edited or committed.
 
 ## Pin freshness
 
