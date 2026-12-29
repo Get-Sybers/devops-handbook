@@ -1,0 +1,3 @@
+# Molecule from its repository, at the full commit of a release. pip has no checksum for a commit, so
+# scripts/setup.sh installs it apart from test-requirements.txt, which holds what it depends on.
+molecule @ git+https://github.com/ansible/molecule.git@e4abab38ca2882c58b9c3675d7616874b7c818ac # v26.9.0

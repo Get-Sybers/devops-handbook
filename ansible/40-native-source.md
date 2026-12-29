@@ -26,7 +26,8 @@ enforces.
 
 - [Molecule](https://ansible.readthedocs.io/projects/molecule/) — the native
   role and collection testing framework. Drives converge, idempotence, verify,
-  and negative scenarios using podman or docker as the driver.
+  and negative scenarios in Docker containers. It is installed from
+  [its repository](https://github.com/ansible/molecule) at a full commit.
 - [ansible-test](https://docs.ansible.com/ansible/latest/dev_guide/testing.html)
   — collection sanity, unit, and integration tests. The sanity suite checks
   metadata, documentation strings, and Python imports.

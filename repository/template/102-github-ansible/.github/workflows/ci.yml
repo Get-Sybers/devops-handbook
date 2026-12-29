@@ -30,8 +30,9 @@ jobs:
       contents: read
     with:
       must-have: >-
-        galaxy.yml requirements.yml meta/runtime.yml .ansible-lint tox.ini tox-ansible.ini
-        requirements.txt test-requirements.txt changelogs/config.yaml scripts/check_pins.py Makefile
+        galaxy.yml requirements.yml meta/runtime.yml ansible.cfg .ansible-lint tox.ini tox-ansible.ini
+        requirements.txt test-requirements.txt molecule-requirements.txt changelogs/config.yaml
+        scripts/check_pins.py scripts/setup.sh Makefile
 
   ansible:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.10.0

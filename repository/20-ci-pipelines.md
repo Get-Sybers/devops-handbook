@@ -116,14 +116,17 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | File | Read by | Drives |
 | --- | --- | --- |
 | `galaxy.yml` | ansible-galaxy, galaxy-importer, `check_pins.py` | identity, `dependencies` bounded `>=x.y.z,<next-major` (§2), `build_ignore` so CI scaffolding never ships |
-| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: exact `X.Y.Z` per collection; git sources at a tag or commit |
+| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: each collection's `https://github.com` repository at the full commit of a release |
+| `ansible.cfg` | ansible-core, ansible-galaxy | `home` and `collections_path` in the gitignored `.ansible/` at the repository root (§17) |
+| `scripts/setup.sh` | `make deps` | the test tooling in `.venv/`, the collections of `requirements.yml` in `.ansible/` (§17) |
 | `meta/runtime.yml` | ansible-core, `check_pins.py` | `requires_ansible` floor; every role's `min_ansible_version` must equal it |
 | `.ansible-lint` | ansible-lint (hook, action, `make lint`) | `profile: production`, `strict: true`, var-naming pattern (§18/§28), `name[prefix]` enabled, no skip list |
 | `tox.ini` | `tox -e lint` (standard 02) | lint env = `prek run --all-files` |
 | `tox-ansible.ini` | tox-ansible via ansible-content-actions and the molecule job | the sanity/unit/integration/molecule matrix (skip everything below `requires_ansible`) |
-| `requirements.txt`, `test-requirements.txt` | galaxy-importer, ansible-builder, tox-ansible | runtime Python deps of plugins; test tooling pins (tox-ansible, molecule, molecule-plugins, pytest-ansible, antsibull-changelog) |
+| `requirements.txt`, `test-requirements.txt` | galaxy-importer, ansible-builder, tox-ansible | runtime Python deps of plugins; test tooling pins (tox-ansible, pytest-ansible, antsibull-changelog) |
+| `molecule-requirements.txt` | `scripts/setup.sh` | Molecule from its GitHub repository at the full commit of a release |
 | `changelogs/config.yaml`, `changelogs/fragments/` | antsibull-changelog, content-actions `changelog` job | a fragment per change to plugins; `CHANGELOG.rst` generated at release |
-| `extensions/molecule/<scenario>/` | molecule (podman) | converge, idempotence, verify, plus the mandatory negative scenario (§12) |
+| `extensions/molecule/<scenario>/` | molecule (docker) | converge, idempotence, verify, plus the mandatory negative scenario (§12) |
 | `scripts/check_pins.py`, `scripts/upgrade_pins.py` | hook, CI `pins` job, `Update pins` workflow | the §13 pin gate and the §13 `upgrade` |
 | `Makefile` | `make conform` / `make upgrade` | lint, pins, one sanity env, molecule, changelog lint, artifact build |
 
@@ -191,7 +194,7 @@ installed from its release tarball because the runner image ships 0.9.
 | changelog | content-actions `changelog.yaml` | a plugin change without a `changelogs/fragments/*.yml` | §2 |
 | build + import | content-actions `build_import.yaml` (galaxy-importer) | an artifact Galaxy would reject | 04 |
 | sanity / unit / integration | content-actions `sanity.yaml`, `unit.yaml`, `integration.yaml`; matrix from `tox-ansible.ini` | `ansible-test sanity`, pytest units, integration targets across the supported core × Python versions | 02, 03 |
-| molecule | tox-ansible `--matrix-scope molecule`, podman driver | converge, **idempotence** (second run reports zero changed), verify assertions, the **negative** scenario | §7, §12 |
+| molecule | tox-ansible `--matrix-scope molecule`, Docker containers | converge, **idempotence** (second run reports zero changed), verify assertions, the **negative** scenario | §7, §12 |
 
 ### 3.5 Container gate (`reusable-container`)
 
@@ -290,6 +293,7 @@ repository that drifts from this.
 | Go directive and modules | `go.mod` / `go.sum` | Dependabot `gomod` (minor/patch grouped) and `make upgrade` (`go get go@latest`, `go get -u -t ./...`) | weekly | `make conform` |
 | Python packages (exact version and checksums, those that come along included) | `test-requirements.txt`, `requirements.txt`, each compiled from the short `.in` beside it | Dependabot `uv` | weekly | sanity/unit/molecule; pip runs with `--require-hashes` |
 | Collections (full commit + `# X.Y.Z`) | `requirements.yml` | `scripts/upgrade_pins.py` (the commit of the highest release inside the `galaxy.yml` bound) | weekly | `check_pins.py`, sanity, molecule |
+| Molecule, and the collections that only its scenarios use (full commit + `# X.Y.Z`) | `molecule-requirements.txt`, `requirements.yml` | by hand: no bound in `galaxy.yml` covers them | — | `check_pins.py` for the collections, molecule |
 | Base images | `Dockerfile`, `execution-environment.yml` | Dependabot `docker` (tag and digest) | weekly | hadolint, build, trivy |
 | Published image contents | the registry | the `CI` workflow's weekly schedule rebuilds `main` so base-image patches land without a code change | weekly | trivy gate |
 | Vulnerability databases | — | govulncheck and trivy always run against the current database; the nightly/weekly schedules surface new CVEs on an unchanged tree | nightly (Ansible, Go weekday) | the scheduled run fails visibly |

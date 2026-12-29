@@ -26,6 +26,8 @@ build_ignore:
   - .github
   - .shellcheckrc
   - .ansible
+  - .venv
+  - ansible.cfg
   - .cache
   - collections
   - dist
@@ -42,6 +44,7 @@ build_ignore:
   - tox-ansible.ini
   - test-requirements.in
   - test-requirements.txt
+  - molecule-requirements.txt
   - tests
   - extensions
   - scripts

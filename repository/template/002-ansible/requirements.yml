@@ -6,3 +6,11 @@ collections:
   - name: https://github.com/ansible-collections/ansible.utils.git
     type: git
     version: 1f3e1bdfe2ba8904d397222dd6f90911d6f2402b # v6.1.1
+  # The Docker containers of the Molecule scenarios, and what community.docker depends on. The collection
+  # itself does not use them, so galaxy.yml has no bound for them and upgrade_pins.py leaves them alone.
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: ade613b433b4511d918141ad926b88b5c623a207 # 5.4.2
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # 1.1.5

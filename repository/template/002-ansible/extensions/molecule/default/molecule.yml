@@ -1,22 +1,33 @@
 ---
 # Molecule scenario (ansible-standards §12): converge, idempotence, verify.
-# Driver: podman (molecule-plugins, pinned in test-requirements.txt). Runs the
-# same way locally (`molecule test --all`) and in CI (tox-ansible molecule env).
+# ../shared starts and removes the Docker containers. Runs the same way locally
+# (`make molecule`) and in CI (tox-ansible molecule env).
 dependency:
   name: galaxy
   options:
-    requirements-file: ../../../requirements.yml
+    requirements-file: ${MOLECULE_PROJECT_DIRECTORY}/requirements.yml
+    collections-path: ${MOLECULE_PROJECT_DIRECTORY}/.ansible/collections
+    offline: true
 driver:
-  name: podman
+  name: default
 platforms:
   - name: example-el9
     image: docker.io/library/almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
-    pre_build_image: true
     command: sleep infinity
+    groups:
+      - containers
 provisioner:
   name: ansible
+  playbooks:
+    create: ../shared/create.yml
+    destroy: ../shared/destroy.yml
   env:
-    ANSIBLE_COLLECTIONS_PATH: ${ANSIBLE_COLLECTIONS_PATH:-~/.ansible/collections}
+    ANSIBLE_HOME: ${MOLECULE_PROJECT_DIRECTORY}/.ansible
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/.ansible/collections
+  inventory:
+    group_vars:
+      containers:
+        ansible_connection: community.docker.docker
   config_options:
     defaults:
       inject_facts_as_vars: false
