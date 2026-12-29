@@ -20,7 +20,7 @@ Ansible's philosophy deeply reinforces stay-native:
 - **Modules are the native interface.** `ansible.builtin.*` and certified collection modules before `command` or `shell`. Shell is a last resort with `changed_when` and `failed_when` declared.
 - **`ansible-core` is the runtime.** Orchestration systems call the same playbooks as `ansible-playbook`.
 - **Native testing.** `ansible-lint` for static analysis, `molecule` for integration, `ansible-test` for sanity and unit. No third-party test frameworks.
-- **Native packaging.** `ansible-galaxy` for distribution, `ansible-builder` for execution environments. The collection format is the native supply chain.
+- **Native packaging.** `ansible-galaxy` for distribution and for importing content from `https://github.com`, `ansible-builder` for execution environments. The collection format is the native supply chain.
 - **Native variable system.** Values flow through precedence (`defaults/` → `group_vars/` → `host_vars/` → `-e`). No inline `vars:`, no `set_fact` for configuration that precedence layers should own.
 
 ### Idempotence
@@ -33,9 +33,9 @@ Every task declares desired state. A second run reports zero changed. Molecule p
 
 1. `ansible-lint --profile production --strict` — the native static analyser
 2. `molecule test` for every scenario — converge, idempotence, verify, negative
-3. Pin check — every `galaxy.yml` dependency has an exact `requirements.yml` pin
+3. Pin check — every `galaxy.yml` dependency has a full-commit pin in `requirements.yml`
 4. Schema validation of data contracts
-5. Structure/naming checks (§1–§3, §11)
+5. Structure checks — layout, naming, collection and role must-haves, task conventions
 6. Changelog lint — a plugin change without a fragment is a failure
 
 A collection that fails any step does not merge.
@@ -60,4 +60,6 @@ A collection that fails any step does not merge.
 - Variables through native precedence only. Role inputs prefixed with the role name.
 - Every role ships Molecule scenarios including a negative scenario.
 - One pin file (`requirements.yml`), one version per dependency. Versions move through `upgrade`.
+- All content is imported from `https://github.com` at a full commit, through `ansible-galaxy` and never a manual `git clone`. The pin is the verification.
+- Imports land in `.ansible/` at the repository root, gitignored.
 - Facts read through `ansible_facts.*`, never legacy `ansible_*` variables.

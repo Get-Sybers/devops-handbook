@@ -1,5 +1,5 @@
 ---
-# ansible-standards §3: tasks split by stage; main.yml only imports stages.
+# Tasks split by stage; main.yml only imports stages.
 # Stage files use the `<stage> | Description` name form that ansible-lint's
 # name[prefix] rule enforces (prefix = file stem, description capitalised).
 - name: Import the greet stage

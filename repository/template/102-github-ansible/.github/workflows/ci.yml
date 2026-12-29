@@ -1,6 +1,5 @@
 ---
-# CI for an Ansible collection (ansible-standards §13 conform, §15 enforcement;
-# supersedes the test.yaml of standard 03).
+# CI for an Ansible collection: `conform` on every pull request.
 # Thin caller: the jobs live in get-sybers/.github and ansible-content-actions,
 # and read galaxy.yml, requirements.yml, meta/runtime.yml, .ansible-lint,
 # tox-ansible.ini, test-requirements.txt and .pre-commit-config.yaml.
@@ -14,7 +13,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Nightly, as in standard 03: new ansible-core / Python releases show up here first.
+    # Nightly: new ansible-core / Python releases show up here first.
     - cron: "30 15 * * *"
 
 permissions: {}
@@ -30,8 +29,9 @@ jobs:
       contents: read
     with:
       must-have: >-
-        galaxy.yml requirements.yml meta/runtime.yml .ansible-lint tox.ini tox-ansible.ini
-        requirements.txt test-requirements.txt changelogs/config.yaml scripts/check_pins.py Makefile
+        galaxy.yml requirements.yml meta/runtime.yml ansible.cfg .ansible-lint tox.ini tox-ansible.ini
+        requirements.txt test-requirements.txt molecule-requirements.txt changelogs/config.yaml
+        scripts/check_pins.py scripts/setup.sh Makefile
 
   ansible:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.10.0

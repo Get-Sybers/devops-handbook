@@ -1,5 +1,5 @@
 // Command example is a thin wrapper: it parses flags, calls the package that
-// does the work, and maps the result to an exit code (go-standards §3).
+// does the work, and maps the result to an exit code.
 package main
 
 import (

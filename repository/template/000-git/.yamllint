@@ -1,6 +1,6 @@
 ---
 # yamllint — https://yamllint.readthedocs.io
-# Enforces ansible-standards §16 (YAML style). ansible-lint's `yaml` rule reads
+# Enforces the YAML style. ansible-lint's `yaml` rule reads
 # this same file, so the two tools never disagree.
 extends: default
 

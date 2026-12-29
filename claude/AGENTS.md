@@ -35,6 +35,9 @@ When an agent finds nonconforming content:
    | Relational data with internal references, edited row-by-row | A relational store, its model built in code |
    | Inter-service data interchange | JSON |
 
+6. **No session links.** A pull request, commit or comment never carries a link to, or the ID of,
+   an AI session.
+
 ## Before a commit
 
 ```sh

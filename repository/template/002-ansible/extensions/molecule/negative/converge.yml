@@ -2,7 +2,6 @@
 - name: Converge (expect a controlled failure)
   hosts: all
   gather_facts: false
-  become: true
   tasks:
     - name: Apply the role with an empty name
       block:

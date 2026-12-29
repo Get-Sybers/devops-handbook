@@ -1,6 +1,6 @@
 ---
 # Collection manifest — https://docs.ansible.com/ansible/latest/dev_guide/collections_galaxy_meta.html
-# ansible-standards §2: every dependency is bounded >=x.y.z,<next-major here
+# Every dependency is bounded >=x.y.z,<next-major here
 # and pinned to one exact version in requirements.yml.
 namespace: get_sybers
 name: example
@@ -9,7 +9,7 @@ readme: README.md
 authors:
   - get-sybers maintainers <maintainers@get-sybers.example>
 description: Example collection scaffold carrying the get-sybers CI standard.
-# Must match the repository LICENSE file (standards §2, §14).
+# Must match the repository LICENSE file.
 license:
   - GPL-3.0-or-later
 tags:
@@ -26,6 +26,8 @@ build_ignore:
   - .github
   - .shellcheckrc
   - .ansible
+  - .venv
+  - ansible.cfg
   - .cache
   - collections
   - dist
@@ -42,6 +44,7 @@ build_ignore:
   - tox-ansible.ini
   - test-requirements.in
   - test-requirements.txt
+  - molecule-requirements.txt
   - tests
   - extensions
   - scripts

@@ -26,13 +26,14 @@ enforces.
 
 - [Molecule](https://ansible.readthedocs.io/projects/molecule/) — the native
   role and collection testing framework. Drives converge, idempotence, verify,
-  and negative scenarios using podman or docker as the driver.
+  and negative scenarios in Docker containers. It is installed from
+  [its repository](https://github.com/ansible/molecule) at a full commit.
 - [ansible-test](https://docs.ansible.com/ansible/latest/dev_guide/testing.html)
   — collection sanity, unit, and integration tests. The sanity suite checks
   metadata, documentation strings, and Python imports.
 - [tox-ansible](https://github.com/ansible/tox-ansible) — generates and drives
-  the test matrix across ansible-core and Python versions. Owned by the CI
-  workflow (Standard 03).
+  the test matrix across ansible-core and Python versions. Used by the
+  [CI workflow](guides/03-ansible-ci-workflow.md).
 - [pytest-ansible](https://github.com/ansible/pytest-ansible) — pytest plugin
   for Ansible module unit testing.
 
@@ -41,9 +42,6 @@ enforces.
 - [ansible-creator](https://ansible.readthedocs.io/projects/creator/) —
   scaffolds new collections and roles with the native layout. The starting
   point for any new content.
-- [ansible-dev-environment (ade)](https://github.com/ansible/ansible-dev-environment)
-  — installs collections editable, like `pip install -e`. Makes the development
-  loop fast: edit, lint, run, without reinstalling.
 - [ansible-builder](https://ansible.readthedocs.io/projects/builder/) — builds
   execution environments from a declarative `execution-environment.yml`. The
   native replacement for installing packages on the control node.
@@ -53,12 +51,17 @@ enforces.
 
 ## Distribution
 
+- [ansible-collections](https://github.com/ansible-collections) — the GitHub
+  organisation that holds the community collections. Imports come from these
+  repositories, each at a full commit.
+- [Installing collections](https://docs.ansible.com/ansible/latest/collections_guide/collections_installing.html)
+  — how `ansible-galaxy` installs a collection from a Git repository.
 - [Ansible Galaxy](https://galaxy.ansible.com/) — the native public registry
-  for collections and roles.
+  for collections and roles. Nothing is imported from it.
 - [galaxy_ng](https://github.com/ansible/galaxy_ng) — a self-hosted collection
   registry.
 - [ansible-galaxy CLI](https://docs.ansible.com/ansible/latest/cli/ansible-galaxy.html)
-  — installs, verifies, and manages collections and roles.
+  — installs and manages collections and roles.
 
 ## Changelog and release
 

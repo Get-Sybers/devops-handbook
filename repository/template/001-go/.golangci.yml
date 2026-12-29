@@ -18,10 +18,10 @@ linters:
   enable:
     - bodyclose
     - copyloopvar
-    - depguard # go-standards §11: no third-party assertion libraries
-    - errorlint # go-standards §10: wrap with %w, branch with errors.Is/As
+    - depguard # no third-party assertion libraries
+    - errorlint # wrap with %w, branch with errors.Is/As
     - exhaustive
-    - gochecknoglobals # go-standards §5: reference data is a file, not a literal
+    - gochecknoglobals # reference data is a file, not a literal
     - gocritic
     - gosec
     - misspell
@@ -40,13 +40,13 @@ linters:
         no-assertion-libraries:
           deny:
             - pkg: github.com/stretchr/testify
-              desc: "go-standards §11: standard library testing only"
+              desc: "standard library testing only"
             - pkg: gotest.tools
-              desc: "go-standards §11: standard library testing only"
+              desc: "standard library testing only"
             - pkg: github.com/onsi/ginkgo
-              desc: "go-standards §11: standard library testing only"
+              desc: "standard library testing only"
             - pkg: github.com/onsi/gomega
-              desc: "go-standards §11: standard library testing only"
+              desc: "standard library testing only"
     errorlint:
       errorf: true
       asserts: true

@@ -15,8 +15,10 @@ collections:
 ```
 
 ```sh
-ansible-galaxy collection install --offline -r requirements.yml
+ansible-galaxy collection install --offline --force -r requirements.yml -p .ansible/collections
 ```
+
+The collection lands in the gitignored `.ansible/` at the root of the consumer's repository.
 
 ## Contents
 
@@ -28,12 +30,15 @@ ansible-galaxy collection install --offline -r requirements.yml
 ## Developing
 
 ```sh
-make deps       # test tooling + pinned collections
+make deps       # scripts/setup.sh: test tooling in .venv/, pinned collections in .ansible/
 prek install    # hooks (same linters as CI)
 make conform    # the gate CI runs: lint, pins, sanity, molecule, changelog, build
 make upgrade    # raise pins to the ceiling, then conform
 ```
 
+The Molecule scenarios run in Docker containers. Molecule comes from its GitHub repository at the full
+commit in `molecule-requirements.txt`.
+
 Every change that touches plugins needs a fragment in `changelogs/fragments/`.
-Releases follow standard 04: merge the changelog, publish a GitHub release
+To release: merge the changelog, publish a GitHub release
 tagged `v<galaxy.yml version>`.

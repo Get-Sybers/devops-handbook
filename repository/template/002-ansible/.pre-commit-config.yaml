@@ -132,10 +132,10 @@ repos:
     hooks:
       - id: ansible-lint
         # Reads .ansible-lint (profile: production) and installs requirements.yml
-        # collections into ~/.ansible before linting.
+        # collections into .ansible/ before linting.
   - repo: local
     hooks:
-      # ansible-standards §2/§13: every galaxy.yml dependency has an exact pin in
+      # Every galaxy.yml dependency has an exact pin in
       # requirements.yml, every git source resolves, no range or branch pins.
       - id: ansible-pins
         name: ansible pins (galaxy.yml <-> requirements.yml)

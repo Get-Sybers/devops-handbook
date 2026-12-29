@@ -2,7 +2,6 @@
 - name: Converge
   hosts: all
   gather_facts: false
-  become: true
   tasks:
     - name: Apply the example role
       ansible.builtin.import_role:

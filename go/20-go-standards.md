@@ -37,7 +37,7 @@ the workspace is an editing convenience, never a build requirement.
 
 One Go directive across the ecosystem, written with its patch component. One version per shared
 dependency. `go mod tidy` is clean in every module. Versions move only through the upgrade
-mechanism (§12).
+mechanism.
 
 ## 5. Static declarations are data, not code
 
@@ -50,7 +50,7 @@ reference data** is data, and it never appears as a large literal in a `.go` sou
 - Data read by more than one toolchain lives at one canonical path and is loaded at runtime; data
   read only by Go is embedded with `go:embed`. Either way it is validated against a schema at load.
 - When a table must exist at compile time, generate it from the data file with `go:generate`,
-  commit and embed the artifact, and gate its freshness with a drift check (§11). The data file is
+  commit and embed the artifact, and gate its freshness with a drift check. The data file is
   the source of truth; the artifact is reproducible from it.
 
 Code still binds names to behaviour — a registry that maps a name to a function is code, because a

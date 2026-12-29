@@ -13,7 +13,7 @@ One sentence governs the rest: **a pull request is green when `make conform`
 is green, a branch moves only through a green pull request, and
 every version pin lives in exactly one file that a scheduled job can raise.**
 
-Status: verified against upstream on 2026-10-09. Versions in [§9](#9-pinned-versions-in-this-release-of-the-standard).
+Status: verified against upstream on 2026-10-09. Versions in [Pinned versions](#9-pinned-versions-in-this-release-of-the-standard).
 
 ## 1. The three gates
 
@@ -24,7 +24,7 @@ Status: verified against upstream on 2026-10-09. Versions in [§9](#9-pinned-ver
 | **Merge** | repository ruleset `protect main` | pull request required, `all_green` passing, no force-push, no deletion, nobody exempt | the merge button |
 
 After merge, four scheduled workflows keep the repository from going stale
-([§6](#6-staleness-what-moves-versions-forward)): nightly external link check,
+([Staleness](#6-staleness-what-moves-versions-forward)): nightly external link check,
 weekly pin refresh, weekly OpenSSF Scorecard, weekly container rebuild.
 
 ### What runs before a pull request
@@ -55,7 +55,7 @@ job changes `needs:` in the caller, never the ruleset.
 - **Code review.** `CODEOWNERS` routes every file to `@get-sybers/maintainers`
   and the pipeline/pin files to `@get-sybers/owners`, and GitHub asks them for
   a review when somebody else opens the pull request. The ruleset requires no
-  approval ([§4](#4-the-merge-rule)): the owner's decision is the merge itself.
+  approval ([The merge rule](#4-the-merge-rule)): the owner's decision is the merge itself.
 - **Workflow runs from forks.** Public repositories run `pull_request` workflows
   from forks with a read-only token and no secrets. Set *Settings → Actions →
   General → "Require approval for all external contributors"*: the owner
@@ -78,7 +78,7 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | `.editorconfig` | editors, editorconfig-checker, **shfmt** (`[[shell]]` section) | indentation, newlines, charset; every shfmt formatting flag |
 | `.gitattributes` | git | LF normalisation, binary marks, `export-ignore` for CI scaffolding, linguist hints |
 | `.gitignore` | git | secrets never staged (`.env`, keys, vault passwords), tool caches, build output |
-| `.yamllint` | yamllint hook, ansible-lint's `yaml` rule | YAML style (ansible-standards §16); `truthy.check-keys: false` keeps GitHub's `on:` legal |
+| `.yamllint` | yamllint hook, ansible-lint's `yaml` rule | YAML style; `truthy.check-keys: false` keeps GitHub's `on:` legal |
 | `.markdownlint-cli2.yaml` | markdownlint-cli2 hook | Markdown style: ATX headings, dash lists, fenced code with a language, no bare URLs |
 | `lychee.toml` + `.lycheeignore` | lychee (PR offline, nightly online) | link-check inputs, retries, accepted codes, per-host rate limits, justified exclusions |
 | `.gitleaks.toml` + `.gitleaksignore` | gitleaks hook and CI | secret-scanning rules (default set extended, never replaced), fixture allowlists |
@@ -90,16 +90,16 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | `.github/rulesets/main.json`, `tags.json` | `scripts/apply-rulesets.sh` → GitHub API | the merge rule and immutable `v*` tags (importable in the UI too) |
 | `.github/pull_request_template.md` | GitHub | the checklist a PR author ticks |
 | `.github/workflows/ci.yml`, `links.yml`, `update.yml`, `scorecard.yml` | GitHub Actions | thin callers of the reusable workflows |
-| `LICENSE`, `README.md`, `CHANGELOG.md` (Keep a Changelog), `SECURITY.md` | humans, the `structure` job | repository hygiene (Go §13, Ansible §14) |
+| `LICENSE`, `README.md`, `CHANGELOG.md` (Keep a Changelog), `SECURITY.md` | humans, the `structure` job | repository hygiene |
 
 ### 2.2 Go module (go-standards)
 
 | File | Read by | Drives |
 | --- | --- | --- |
 | `go.mod` (+ `go.work` for co-developed modules) | `actions/setup-go` (`go-version-file`), Dependabot `gomod`, structlint | the Go version, dependencies, module path `github.com/get-sybers/<repo>` |
-| `.golangci.yml` (v2) | golangci-lint hook, action and `make lint`; `golangci-lint config verify` | linters, formatters (gofmt + goimports), depguard (no assertion libraries, §11), gochecknoglobals (§5), errorlint (§10) |
+| `.golangci.yml` (v2) | golangci-lint hook, action and `make lint`; `golangci-lint config verify` | linters, formatters (gofmt + goimports), depguard (no assertion libraries), gochecknoglobals (reference data is a file), errorlint (wrapped errors) |
 | `Makefile` | `make conform` locally and in CI | the uniform targets `build test vet fmt fmt-check tidy generate conform upgrade` plus `lint structlint vuln` |
-| `scripts/structlint.sh` | `make structlint` | §1 module path, §2 no sibling `replace`, §3 `cmd/` thin and `internal/` present, §6 no `Get*`, §7 no copied files, §11 no vendored assertion helpers |
+| `scripts/structlint.sh` | `make structlint` | module path, no sibling `replace`, `cmd/` thin and `internal/` present, no `Get*`, no copied files, no vendored assertion helpers |
 | `.goreleaser.yaml` | `goreleaser check` and the release workflow | binaries per OS/arch, checksums, attested release assets |
 
 ### 2.3 Shell repository
@@ -115,16 +115,19 @@ platform is a reviewed diff in the repository, not an edit to CI.
 
 | File | Read by | Drives |
 | --- | --- | --- |
-| `galaxy.yml` | ansible-galaxy, galaxy-importer, `check_pins.py` | identity, `dependencies` bounded `>=x.y.z,<next-major` (§2), `build_ignore` so CI scaffolding never ships |
-| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: exact `X.Y.Z` per collection; git sources at a tag or commit |
+| `galaxy.yml` | ansible-galaxy, galaxy-importer, `check_pins.py` | identity, `dependencies` bounded `>=x.y.z,<next-major`, `build_ignore` so CI scaffolding never ships |
+| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: each collection's `https://github.com` repository at the full commit of a release |
+| `ansible.cfg` | ansible-core, ansible-galaxy | `home` and `collections_path` in the gitignored `.ansible/` at the repository root |
+| `scripts/setup.sh` | `make deps` | the test tooling in `.venv/`, the collections of `requirements.yml` in `.ansible/` |
 | `meta/runtime.yml` | ansible-core, `check_pins.py` | `requires_ansible` floor; every role's `min_ansible_version` must equal it |
-| `.ansible-lint` | ansible-lint (hook, action, `make lint`) | `profile: production`, `strict: true`, var-naming pattern (§18/§28), `name[prefix]` enabled, no skip list |
-| `tox.ini` | `tox -e lint` (standard 02) | lint env = `prek run --all-files` |
+| `.ansible-lint` | ansible-lint (hook, action, `make lint`) | `profile: production`, `strict: true`, var-naming pattern, `name[prefix]` enabled, no skip list |
+| `tox.ini` | `tox -e lint` | lint env = `prek run --all-files` |
 | `tox-ansible.ini` | tox-ansible via ansible-content-actions and the molecule job | the sanity/unit/integration/molecule matrix (skip everything below `requires_ansible`) |
-| `requirements.txt`, `test-requirements.txt` | galaxy-importer, ansible-builder, tox-ansible | runtime Python deps of plugins; test tooling pins (tox-ansible, molecule, molecule-plugins, pytest-ansible, antsibull-changelog) |
+| `requirements.txt`, `test-requirements.txt` | galaxy-importer, ansible-builder, tox-ansible | runtime Python deps of plugins; test tooling pins (tox-ansible, pytest-ansible, antsibull-changelog) |
+| `molecule-requirements.txt` | `scripts/setup.sh` | Molecule from its GitHub repository at the full commit of a release |
 | `changelogs/config.yaml`, `changelogs/fragments/` | antsibull-changelog, content-actions `changelog` job | a fragment per change to plugins; `CHANGELOG.rst` generated at release |
-| `extensions/molecule/<scenario>/` | molecule (podman) | converge, idempotence, verify, plus the mandatory negative scenario (§12) |
-| `scripts/check_pins.py`, `scripts/upgrade_pins.py` | hook, CI `pins` job, `Update pins` workflow | the §13 pin gate and the §13 `upgrade` |
+| `extensions/molecule/<scenario>/` | molecule (docker) | converge, idempotence, verify, plus the mandatory negative scenario |
+| `scripts/check_pins.py`, `scripts/upgrade_pins.py` | hook, CI `pins` job, `Update pins` workflow | the pin gate and `upgrade` |
 | `Makefile` | `make conform` / `make upgrade` | lint, pins, one sanity env, molecule, changelog lint, artifact build |
 
 ### 2.5 Container image repository
@@ -150,7 +153,7 @@ how a legitimate exception is recorded. "Hook" = `.pre-commit-config.yaml`
 | git hygiene | `pre-commit-hooks`: large files, case conflicts, merge markers, symlinks, shebang/executable agreement, private keys, EOF/EOL, no commits to `main` | yes | prek job | the classic accidents | hook `exclude:` with a comment |
 | **permalinks** | `check-vcs-permalinks` | yes | prek job | a GitHub file link with a `#L123` anchor that points at a branch instead of a commit — the link rots on the next edit | none; use the `y` key on GitHub to get the permalink |
 | editorconfig | editorconfig-checker / `.editorconfig` | yes | prek job | indentation, trailing whitespace, missing final newline | `[path]` section with `unset` |
-| YAML | yamllint `--strict` / `.yamllint` | yes | prek job | §16 style, octal values, truthy spellings | `# yamllint disable-line rule:<id>` |
+| YAML | yamllint `--strict` / `.yamllint` | yes | prek job | style, octal values, truthy spellings | `# yamllint disable-line rule:<id>` |
 | Markdown | markdownlint-cli2 / `.markdownlint-cli2.yaml` | yes | prek job | heading/list style, fences without a language, bare URLs | `<!-- markdownlint-disable-next-line MDxxx -->` |
 | shell | shellcheck / `.shellcheckrc`; shfmt / `.editorconfig` | yes | prek job, `make conform` | every script by extension or shebang | `# shellcheck disable=SCxxxx # reason` inline only |
 | **secrets** | gitleaks / `.gitleaks.toml` | staged diff | full history (`gitleaks git`) | committed credentials; the CI run walks every commit of the branch | `.gitleaksignore` fingerprint or `gitleaks:allow` with a reason |
@@ -166,15 +169,15 @@ how a legitimate exception is recorded. "Hook" = `.pre-commit-config.yaml`
 
 | Check | Catches | Standard |
 | --- | --- | --- |
-| `gofmt -l`, `golangci-lint fmt --diff` (gofmt + goimports, local prefix `github.com/get-sybers`) | unformatted or mis-grouped imports | §12 |
-| `go vet ./...` (all analysers incl. shadow) | suspicious constructs | §12 |
-| `go build ./...`, `go test -count=1 -shuffle=on -cover ./...`, plus `-race` where cgo exists | broken build, failing or order-dependent tests | §11, §12 |
-| `go mod tidy -diff` | go.mod/go.sum drift | §4 |
-| `go generate ./...` then `git diff --exit-code` | stale generated artifacts (the data-file drift check of §5) | §5, §12 |
-| golangci-lint (`.golangci.yml`, `config verify`) | standard set + depguard, errorlint, gochecknoglobals, gocritic, gosec, revive, misspell(UK), nolintlint (every `//nolint` needs a reason) | §5, §10, §11 |
-| `scripts/structlint.sh` | module path and casing, local `replace`, `package main` outside `cmd/`, no `internal/`, `Get*` names, byte-identical files in two places, vendored assertion helpers | §1, §2, §3, §6, §7, §11 |
-| `GOWORK=off go build && go test` on `ubuntu-24.04` and `ubuntu-24.04-arm` | a module that only builds inside the workspace; an arch-specific break | §2 |
-| govulncheck (official action) | known vulnerabilities reachable from the module | §12 |
+| `gofmt -l`, `golangci-lint fmt --diff` (gofmt + goimports, local prefix `github.com/get-sybers`) | unformatted or mis-grouped imports | The two scripted mechanisms |
+| `go vet ./...` (all analysers incl. shadow) | suspicious constructs | The two scripted mechanisms |
+| `go build ./...`, `go test -count=1 -shuffle=on -cover ./...`, plus `-race` where cgo exists | broken build, failing or order-dependent tests | Testing and assertions |
+| `go mod tidy -diff` | go.mod/go.sum drift | Go version and dependencies |
+| `go generate ./...` then `git diff --exit-code` | stale generated artifacts (the data-file drift check) | Static declarations are data, not code |
+| golangci-lint (`.golangci.yml`, `config verify`) | standard set + depguard, errorlint, gochecknoglobals, gocritic, gosec, revive, misspell(UK), nolintlint (every `//nolint` needs a reason) | Static declarations are data, not code; Errors; Testing and assertions |
+| `scripts/structlint.sh` | module path and casing, local `replace`, `package main` outside `cmd/`, no `internal/`, `Get*` names, byte-identical files in two places, vendored assertion helpers | Module identity and paths; Layout; Naming; No duplication; Testing and assertions |
+| `GOWORK=off go build && go test` on `ubuntu-24.04` and `ubuntu-24.04-arm` | a module that only builds inside the workspace; an arch-specific break | One workspace, no sibling `replace` |
+| govulncheck (official action) | known vulnerabilities reachable from the module | The two scripted mechanisms |
 
 ### 3.3 Shell gate (`reusable-shell`, `make conform`)
 
@@ -186,12 +189,12 @@ installed from its release tarball because the runner image ships 0.9.
 
 | Check | Tool | Catches | Standard |
 | --- | --- | --- | --- |
-| ansible-lint | official `ansible/ansible-lint` action, version from the hook `rev:`, `requirements_file: requirements.yml` | everything in the `production` profile, strictly: FQCN, naming, `no-changed-when`, `no-log`, `risky-file-permissions`, deprecated syntax, YAML style | §16–§18, §2 |
-| pins | `scripts/check_pins.py --resolve-git` | a `galaxy.yml` dependency without an exact `requirements.yml` pin, a pin outside its bound, an unbounded `*`, a git ref that is a branch or does not resolve, a role whose `min_ansible_version` disagrees with `requires_ansible`, a role dependency carrying a version | §2, §3, §13, §25 |
-| changelog | content-actions `changelog.yaml` | a plugin change without a `changelogs/fragments/*.yml` | §2 |
-| build + import | content-actions `build_import.yaml` (galaxy-importer) | an artifact Galaxy would reject | 04 |
-| sanity / unit / integration | content-actions `sanity.yaml`, `unit.yaml`, `integration.yaml`; matrix from `tox-ansible.ini` | `ansible-test sanity`, pytest units, integration targets across the supported core × Python versions | 02, 03 |
-| molecule | tox-ansible `--matrix-scope molecule`, podman driver | converge, **idempotence** (second run reports zero changed), verify assertions, the **negative** scenario | §7, §12 |
+| ansible-lint | official `ansible/ansible-lint` action, version from the hook `rev:`, `requirements_file: requirements.yml` | everything in the `production` profile, strictly: FQCN, naming, `no-changed-when`, `no-log`, `risky-file-permissions`, deprecated syntax, YAML style | Collection must-haves; Task conventions |
+| pins | `scripts/check_pins.py --resolve-git` | a `galaxy.yml` dependency without an exact `requirements.yml` pin, a pin outside its bound, an unbounded `*`, a git ref that is a branch or does not resolve, a role whose `min_ansible_version` disagrees with `requires_ansible`, a role dependency carrying a version | Collection must-haves; Role must-haves; The two scripted mechanisms |
+| changelog | content-actions `changelog.yaml` | a plugin change without a `changelogs/fragments/*.yml` | Collection must-haves |
+| build + import | content-actions `build_import.yaml` (galaxy-importer) | an artifact Galaxy would reject | Release Workflow guide |
+| sanity / unit / integration | content-actions `sanity.yaml`, `unit.yaml`, `integration.yaml`; matrix from `tox-ansible.ini` | `ansible-test sanity`, pytest units, integration targets across the supported core × Python versions | Content Standards and CI Workflow guides |
+| molecule | tox-ansible `--matrix-scope molecule`, Docker containers | converge, **idempotence** (second run reports zero changed), verify assertions, the **negative** scenario | Idempotence and honest change; Testing and assertions |
 
 ### 3.5 Container gate (`reusable-container`)
 
@@ -202,7 +205,7 @@ weekly rebuild: hadolint → multi-platform `bake` pushed to
 gate + SARIF to code scanning → syft SBOM (SPDX JSON, uploaded as artifact and
 release asset) → `cosign sign` and `cosign attest --type spdxjson` on the digest
 → GitHub build-provenance and SBOM attestations pushed to the registry.
-(ansible-standards §32.) Verification:
+Verification:
 
 ```sh
 gh attestation verify oci://ghcr.io/get-sybers/<repo>@sha256:<digest> -R get-sybers/<repo>
@@ -269,7 +272,7 @@ repository that drifts from this.
   `.github/workflows/reusable-*.yml`, `.github/actions/<name>/action.yml`,
   default `CODEOWNERS`, `SECURITY.md`.
 - **Go** — the official module layout (`cmd/<name>/main.go`, `internal/<pkg>/`,
-  `testdata/` goldens) as fixed by go-standards §3; `.golangci.yml` v2.
+  `testdata/` goldens) as fixed by the Go standards; `.golangci.yml` v2.
 - **Ansible** — the `ansible-creator` collection layout: `plugins/`, `roles/`,
   `meta/runtime.yml`, `tests/{unit,integration}`, `extensions/molecule/`,
   `changelogs/`, `tox-ansible.ini`, `test-requirements.txt`.
@@ -290,6 +293,7 @@ repository that drifts from this.
 | Go directive and modules | `go.mod` / `go.sum` | Dependabot `gomod` (minor/patch grouped) and `make upgrade` (`go get go@latest`, `go get -u -t ./...`) | weekly | `make conform` |
 | Python packages (exact version and checksums, those that come along included) | `test-requirements.txt`, `requirements.txt`, each compiled from the short `.in` beside it | Dependabot `uv` | weekly | sanity/unit/molecule; pip runs with `--require-hashes` |
 | Collections (full commit + `# X.Y.Z`) | `requirements.yml` | `scripts/upgrade_pins.py` (the commit of the highest release inside the `galaxy.yml` bound) | weekly | `check_pins.py`, sanity, molecule |
+| Molecule, and the collections that only its scenarios use (full commit + `# X.Y.Z`) | `molecule-requirements.txt`, `requirements.yml` | by hand: no bound in `galaxy.yml` covers them | — | `check_pins.py` for the collections, molecule |
 | Base images | `Dockerfile`, `execution-environment.yml` | Dependabot `docker` (tag and digest) | weekly | hadolint, build, trivy |
 | Published image contents | the registry | the `CI` workflow's weekly schedule rebuilds `main` so base-image patches land without a code change | weekly | trivy gate |
 | Vulnerability databases | — | govulncheck and trivy always run against the current database; the nightly/weekly schedules surface new CVEs on an unchanged tree | nightly (Ansible, Go weekday) | the scheduled run fails visibly |
@@ -324,13 +328,13 @@ normal gate judges; every raise waits seven days after the upstream release
    a role's *stage* files (`tasks/<stage>.yml`, never `tasks/main.yml` or a
    playbook). The sanctioned shape is therefore `<stage> | Description` in
    stage files and `Description` elsewhere, with `name[prefix]` enabled.
-   ansible-standards §11 says "lowercase description"; §16 says the lint
-   profile is the law. **Amend §11 to the capitalised form** rather than
-   skipping the rule.
+   The Ansible standards say "lowercase description" under Task conventions,
+   and also require the `production` lint profile. **Amend the task conventions
+   to the capitalised form** rather than skipping the rule.
 2. **Molecule location.** Inside a collection the scenarios live at
    `extensions/molecule/<scenario>/` (ansible-creator layout; tox-ansible and
-   `molecule test --all` find them there). §3's `molecule/default/` per role
-   applies to a standalone role repository.
+   `molecule test --all` find them there). The `molecule/default/` that the
+   Ansible standards ask of each role applies to a standalone role repository.
 3. **No reference to a branch.** BalrogsGate is called at an exact release, and
    Dependabot raises it in every repository; the SHA pins of all third-party
    actions live inside its reusable workflows and are raised there, once.
@@ -344,7 +348,7 @@ normal gate judges; every raise waits seven days after the upstream release
 6. **govulncheck at `@latest`** is deliberate: a vulnerability checker's value
    is the freshness of its database. Pin it as a `tool` directive in `go.mod`
    if reproducibility matters more.
-7. **tox-ansible.ini** is kept (standard 02/03 and content-actions default)
+7. **tox-ansible.ini** is kept (the Ansible guides and content-actions default to it)
    although `pyproject.toml [tool.tox-ansible]` is now upstream's recommended
    home; if both exist the TOML wins, so do not add both.
 8. **Container PR builds** are single-platform and loaded locally because the
@@ -398,7 +402,7 @@ scripts/apply-rulesets.sh get-sybers/<repo>
 Then in the repository settings: *Actions → Require approval for all external
 contributors*; *Releases → Enable release immutability*; *Code security →
 secret scanning + push protection, Dependabot alerts*. For a collection,
-create the `release` environment with `ANSIBLE_GALAXY_API_KEY` (standard 04).
+create the `release` environment with `ANSIBLE_GALAXY_API_KEY`.
 
 ## Appendix A — sources
 
@@ -431,7 +435,7 @@ create the `release` environment with `ANSIBLE_GALAXY_API_KEY` (standard 04).
 
 ## GitLab CI/CD
 
-The pipeline architecture described above (§1–§10) is GitHub-specific. The following covers GitLab-specific patterns for teams using GitLab CI/CD. The underlying principles — mandatory files drive configuration, pins live in one place, every merge is gated — are the same.
+The pipeline architecture described above is GitHub-specific. The following covers GitLab-specific patterns for teams using GitLab CI/CD. The underlying principles — mandatory files drive configuration, pins live in one place, every merge is gated — are the same.
 
 ### Pipeline structure
 

@@ -18,7 +18,8 @@
 The supplemental Ansible guides live under `guides/`.
 
 - [00 — Developer Ecosystem](guides/00-ansible-dev-ecosystem.md) — the sanctioned toolchain index
-- [01 — Building Collections](guides/01-ansible-collection-builder.md) — the creator → ade → lint → navigator build loop
+- [01 — Building Collections](guides/01-ansible-collection-builder.md) — the creator → import → lint → navigator build loop
 - [02 — Content Standards](guides/02-ansible-content-standards.md) — lint and sanity gates via tox
 - [03 — CI Workflow](guides/03-ansible-ci-workflow.md) — the GitHub Actions CI pipeline
 - [04 — Release Workflow](guides/04-ansible-release-workflow.md) — publishing collections to Ansible Galaxy
+- [05 — Importing Content](guides/05-ansible-importing-content.md) — importing collections and roles from GitHub into `.ansible/`

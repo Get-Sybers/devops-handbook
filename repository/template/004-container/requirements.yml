@@ -1,5 +1,5 @@
 ---
-# Collections baked into the execution environment, each at the full commit of a release (§2).
+# Collections baked into the execution environment, each at the full commit of a release.
 collections:
   - name: https://github.com/ansible-collections/ansible.utils.git
     type: git

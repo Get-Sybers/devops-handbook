@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- The Ansible section imports all content from `https://github.com` through Ansible's own mechanism,
+  at a full commit and never by a manual `git clone`. Imports land in the gitignored `.ansible/` at
+  the repository root, and a new guide shows the setup script that does it.
+- The Ansible section treats the full-commit pin as the verification of an import, and no longer
+  names `ansible-galaxy collection verify` or `ansible-dev-environment`.
+- The collection template follows it: `ansible.cfg` and `scripts/setup.sh` keep every import in
+  `.ansible/`. Its Molecule scenarios run in Docker and no longer in Podman, and Molecule comes from
+  its GitHub repository at a full commit.
+- Sections and guides are named in words, in every chapter and template, and no longer by number.
+- The rules for contributors and agents ban links to AI sessions, and their IDs, in pull requests,
+  commits and comments.
 - The templates take nothing from outside without a checksum: Python packages come from a list with
   every checksum, collections from the full commit of a release, images by their digest. Molecule and
   the execution environment run on AlmaLinux 9. The chapter on pipelines says the same.

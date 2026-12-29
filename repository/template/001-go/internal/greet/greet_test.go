@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// -update regenerates the golden files; committed goldens are the spec (§11).
+// -update regenerates the golden files; committed goldens are the spec.
 var update = flag.Bool("update", false, "update golden files")
 
 func TestRender(t *testing.T) {

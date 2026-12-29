@@ -1,5 +1,5 @@
 ---
-# CI for a Go module repository (go-standards §12-§14).
+# CI for a Go module repository.
 # Thin caller: the jobs live in get-sybers/.github and read go.mod,
 # .golangci.yml, Makefile and .pre-commit-config.yaml from this repository.
 # `all_green` is the one status check the branch ruleset requires.
